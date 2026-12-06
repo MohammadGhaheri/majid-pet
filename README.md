@@ -21,3 +21,6 @@ The visual layer maps 12 native states to expressions, eye color, hair poses and
 
 ## Local copy preview
 Preview.ps1 -Mode Start builds a local copy of the installed Pet outside the repository, applies the skin and starts the preview instead of the original UI. The signed official installation, Agent process and official startup task remain unchanged. The preview does not emit an official runtime receipt. On an official restart request it closes and hands control to the stock Pet. Use Preview.ps1 -Mode Restore to return to the official Pet at any time. This is a temporary preview, not a permanent replacement. Local vendor files are never published.
+
+## Optional release launcher
+Run ReleaseLauncher.ps1 -Mode Install to register a per-user Windows task that checks every two minutes for a new official Pet version and a fresh matching runtime receipt. It attempts the local preview once per new version, only after official startup is confirmed. It never writes official files or receipts, and does not retry if the official Pet takes over again. The preview remains temporary. Use ReleaseLauncher.ps1 -Mode Uninstall to remove the task. The current installed version is recorded as baseline, not treated as an update.
