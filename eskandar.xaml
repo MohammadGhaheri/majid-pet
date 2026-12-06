@@ -37,20 +37,20 @@
 <Rectangle x:Name="MajidEarR" Canvas.Left="175" Canvas.Top="217" Width="15" Height="8" RadiusX="3" RadiusY="3" Fill="{DynamicResource AvatarBodyBrush}" Stroke="#D5EBF6" StrokeThickness="1"/>
 </Canvas><Canvas x:Name="EskandarHead" Width="300" Height="300"><Canvas.RenderTransform><TransformGroup><ScaleTransform x:Name="EskandarHeadScale" CenterX="150" CenterY="130"/><RotateTransform x:Name="EskandarHeadTilt" CenterX="150" CenterY="130"/><TranslateTransform x:Name="EskandarHeadMove"/></TransformGroup></Canvas.RenderTransform><Ellipse Canvas.Left="57" Canvas.Top="116" Width="30" Height="48" Fill="{StaticResource Skin}" Stroke="#AC633C" StrokeThickness="2"/><Ellipse Canvas.Left="213" Canvas.Top="116" Width="30" Height="48" Fill="{StaticResource Skin}" Stroke="#AC633C" StrokeThickness="2"/>
 <Path Data="M72 128Q61 141 75 153M228 128Q239 141 225 153" Stroke="#B8704B" StrokeThickness="3" StrokeStartLineCap="Round"/>
-<Path Data="M76 104C72 57 97 25 148 24C200 22 230 58 224 105L219 151Q215 190 180 201Q150 214 120 201Q85 190 81 151Z" Fill="{StaticResource Skin}" Stroke="#A75C38" StrokeThickness="2.5"/>
-<Path Data="M91 87Q91 47 127 36Q105 52 102 83" Fill="#FFF4E4" Opacity=".47"/>
-<Ellipse Canvas.Left="96" Canvas.Top="126" Width="42" Height="35" Fill="#FFF6E9" Stroke="#AD6946" StrokeThickness="1.5"/><Ellipse Canvas.Left="166" Canvas.Top="126" Width="42" Height="35" Fill="#FFF6E9" Stroke="#AD6946" StrokeThickness="1.5"/>
+<Path Data="M78 104C72 58 95 18 148 18C201 17 229 55 223 104L217 147Q214 170 199 184L178 203Q150 219 122 203L100 184Q85 168 83 145Z" Fill="{StaticResource Skin}" Stroke="#A75C38" StrokeThickness="2.5"/>
+<Path Data="M91 82Q92 45 125 30Q106 47 102 77" Fill="#FFF4E4" Opacity=".47"/>
+<Path x:Name="EskandarEyeWhiteL" Data="M97 141Q116 122 138 139Q118 154 97 141Z" Fill="#FFF6E9" Stroke="#AD6946" StrokeThickness="1.5"/><Path x:Name="EskandarEyeWhiteR" Data="M163 139Q185 122 205 141Q183 154 163 139Z" Fill="#FFF6E9" Stroke="#AD6946" StrokeThickness="1.5"/>
 <Canvas x:Name="AvatarEyes" Width="300" Height="300"><Canvas.RenderTransform><TranslateTransform x:Name="AvatarGaze"/></Canvas.RenderTransform>
-<Ellipse x:Name="PupilL" Canvas.Left="105" Canvas.Top="128" Width="24" Height="34" Fill="#37251F"/><Ellipse x:Name="PupilR" Canvas.Left="175" Canvas.Top="128" Width="24" Height="34" Fill="#37251F"/>
-<Ellipse x:Name="MajidHighlightL" Canvas.Left="111" Canvas.Top="133" Width="7" Height="9" Fill="White"/><Ellipse x:Name="MajidHighlightR" Canvas.Left="181" Canvas.Top="133" Width="7" Height="9" Fill="White"/>
+<Ellipse x:Name="PupilL" Canvas.Left="110" Canvas.Top="130" Width="16" Height="19" Fill="#37251F"/><Ellipse x:Name="PupilR" Canvas.Left="177" Canvas.Top="130" Width="16" Height="19" Fill="#37251F"/>
+<Ellipse x:Name="MajidHighlightL" Canvas.Left="114" Canvas.Top="133" Width="5" Height="5" Fill="White"/><Ellipse x:Name="MajidHighlightR" Canvas.Left="181" Canvas.Top="133" Width="5" Height="5" Fill="White"/>
 </Canvas>
-<Path x:Name="AvatarBlink" Visibility="Collapsed" Data="M99 143Q117 158 136 143M165 143Q185 158 205 143" Stroke="#513427" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+<Path x:Name="AvatarBlink" Visibility="Collapsed" Data="M99 140Q117 149 136 140M165 140Q185 149 203 140" Stroke="#513427" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
 <Path x:Name="MajidBrows" Data="M99 119Q117 108 135 119M165 119Q184 108 203 119" Stroke="#33221B" StrokeThickness="8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-<Path Data="M148 131Q138 151 139 158Q147 166 161 159Q166 154 158 149" Fill="#DB8D5B" Stroke="#B96A40" StrokeThickness="1.6" StrokeLineJoin="Round"/>
-<Path x:Name="Mouth" Data="M136 181Q150 191 164 181" Stroke="#7A3C34" StrokeThickness="4.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+<Path Data="M150 123Q146 140 138 151Q133 158 139 162Q150 169 162 161Q166 155 158 151L156 144" Fill="#DB8D5B" Stroke="#B96A40" StrokeThickness="1.6" StrokeLineJoin="Round"/>
+<Path Data="M90 148Q91 161 100 165M210 148Q209 161 200 165M127 196Q150 205 173 196" Stroke="#B67550" StrokeThickness="1.4" StrokeStartLineCap="Round" Opacity=".55"/><Path x:Name="Mouth" Data="M136 181Q150 191 164 181" Stroke="#7A3C34" StrokeThickness="4.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
 <Canvas x:Name="MajidHairGroup" Width="300" Height="300" RenderTransformOrigin=".5,.56"><Canvas.RenderTransform><TransformGroup><ScaleTransform x:Name="MajidHairScale"/><RotateTransform x:Name="MajidHairTilt"/><RotateTransform x:Name="MajidHairSway"/></TransformGroup></Canvas.RenderTransform>
-<Path Data="M150 164C140 152 125 153 113 160Q99 172 84 166C91 185 107 190 125 185Q140 181 150 173Q160 181 175 185C193 190 209 185 216 166Q201 172 187 160C175 153 160 152 150 164Z" Fill="#201714" Stroke="#150F0D" StrokeThickness="1.7"/>
-<Path Data="M94 175Q116 176 129 162Q138 160 145 166M155 166Q162 160 171 162Q184 176 206 175" Stroke="#765445" StrokeThickness="2" StrokeStartLineCap="Round" Opacity=".65"/>
+<Path Data="M150 166C141 156 132 153 119 156Q106 160 99 173L96 188Q107 180 117 181Q136 184 150 173Q164 184 183 181Q193 180 204 188L201 173Q194 160 181 156C168 153 159 156 150 166Z" Fill="#201714" Stroke="#150F0D" StrokeThickness="1.7"/>
+<Path Data="M103 178Q117 160 130 162L145 168M155 168L170 162Q183 160 197 178" Stroke="#765445" StrokeThickness="2" StrokeStartLineCap="Round" Opacity=".65"/>
 </Canvas>
 </Canvas><Canvas x:Name="EskandarLaptop" Width="300" Height="300" Visibility="Collapsed">
 <Path Data="M100 210Q83 216 88 232L115 247Q126 245 126 237L109 223ZM200 210Q217 216 212 232L185 247Q174 245 174 237L191 223Z" Fill="#EBA36F" Stroke="#AD5E36" StrokeThickness="2"/>
@@ -61,7 +61,16 @@
 <Rectangle x:Name="EskandarLaptopLight" Canvas.Left="145" Canvas.Top="262" Width="10" Height="4" RadiusX="2" RadiusY="2" Fill="#1466FF"/>
 </Canvas>
 <Rectangle x:Name="EskandarRestLight" Canvas.Left="172" Canvas.Top="227" Width="9" Height="5" RadiusX="2" RadiusY="2" Fill="#157B50" Visibility="Collapsed"/>
-<Canvas x:Name="MajidShapo" Width="300" Height="300" Visibility="Collapsed" Opacity="0" IsHitTestVisible="False">
+<Canvas x:Name="EskandarDream" Width="300" Height="300" Visibility="Collapsed" IsHitTestVisible="False">
+<Canvas.RenderTransform><TranslateTransform x:Name="EskandarDreamFloat"/></Canvas.RenderTransform>
+<Ellipse Canvas.Left="209" Canvas.Top="104" Width="9" Height="9" Fill="#F7FAFF" Stroke="#879EB7" StrokeThickness="1.5"/>
+<Ellipse Canvas.Left="191" Canvas.Top="88" Width="14" Height="13" Fill="#F7FAFF" Stroke="#879EB7" StrokeThickness="1.5"/>
+<Path Data="M92 75C73 73 70 53 84 44C76 24 97 13 113 21C125 3 154 7 162 19C183 6 206 19 207 35C232 37 237 57 221 70C213 84 193 84 177 78Q157 91 139 80Q114 91 92 75Z" Fill="#F7FAFF" Stroke="#879EB7" StrokeThickness="2.5"/>
+<Path Data="M138 22A23 23 0 1 0 168 54A22 22 0 0 1 138 22Z" Fill="#E8B74D" Stroke="#C28C2C" StrokeThickness="1.5"/>
+<Path Data="M184 25L187 34L196 37L187 40L184 49L181 40L172 37L181 34Z" Fill="#E8B74D"/>
+<Path Data="M104 39L106 45L112 47L106 49L104 55L102 49L96 47L102 45Z" Fill="#91AFC9"/>
+<Path Data="M176 59L178 64L183 66L178 68L176 73L174 68L169 66L174 64Z" Fill="#91AFC9"/>
+</Canvas><Canvas x:Name="MajidShapo" Width="300" Height="300" Visibility="Collapsed" Opacity="0" IsHitTestVisible="False">
         <Canvas.RenderTransform><TransformGroup><ScaleTransform ScaleX=".79" ScaleY=".77" CenterX="150" CenterY="78"/><TranslateTransform X="-15" Y="-16"/><RotateTransform x:Name="MajidShapoTilt" CenterX="135" CenterY="62"/><ScaleTransform x:Name="MajidShapoArrival" CenterX="135" CenterY="62"/><TranslateTransform x:Name="MajidShapoLift"/></TransformGroup></Canvas.RenderTransform>
         <Canvas.Resources>
          <LinearGradientBrush x:Key="ShapoFelt" StartPoint="0,0" EndPoint=".85,1"><GradientStop Color="#9A9690" Offset="0"/><GradientStop Color="#625F5C" Offset=".45"/><GradientStop Color="#403E3D" Offset="1"/></LinearGradientBrush>

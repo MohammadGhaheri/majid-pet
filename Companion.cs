@@ -106,7 +106,7 @@ namespace MajidPet {
     }
    }
    var sheet=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);sheet.Render(visual);
-   SavePng(sheet,Path.Combine(output,"expressions.png"));if(IsEskandar)SavePng(RenderAvatar(skin,"rest"),Path.Combine(output,"rest.png"));
+   SavePng(sheet,Path.Combine(output,"expressions.png"));if(IsEskandar){SavePng(RenderAvatar(skin,"rest"),Path.Combine(output,"rest.png"));SavePng(RenderAvatar(skin,"sleep"),Path.Combine(output,"sleep.png"));}
   }
 
   static void ExportDancePreview(string output){
@@ -311,7 +311,7 @@ namespace MajidPet {
    if(agentKnown&&!agentPresent)state="offline";
    else if(agentKnown&&agentPresent&&state=="idle"&&connectionKnown&&!connected)state="offline";
    if(DateTime.UtcNow<patUntil&&(state=="idle"||state=="success"))state="petted";
-   if(state!=pose){StopDance();resting=false;pose=state;ApplyPose(state);nextDance=state=="idle"?DateTime.UtcNow+FirstDance:DateTime.MaxValue;}
+   if(state!=pose){StopDance();resting=sleeping=false;restStarted=DateTime.MaxValue;pose=state;ApplyPose(state);nextDance=state=="idle"?DateTime.UtcNow+FirstDance:DateTime.MaxValue;}
    if(!dancing){if(phraseState!=state){phraseState=state;label.Text=ChoosePhrase(state);} status.Visibility=state=="idle"?Visibility.Collapsed:Visibility.Visible;}
   }
   T Named<T>(string n) where T:class{return avatar.FindName(n) as T;}
@@ -336,11 +336,11 @@ namespace MajidPet {
    left.Fill=right.Fill=Brush(EarColor(state));
   }
   // Eskandar rests instead of dancing. The same face rig is reused in all scenes.
-  bool resting=false;
+  bool resting=false,sleeping=false; DateTime restStarted=DateTime.MaxValue; static readonly TimeSpan SleepDelay=TimeSpan.FromSeconds(90);
   void ApplyEskandarScene(string state){
    if(!IsEskandar)return;
    bool work=state=="working"||state=="deploying";
-   bool rest=state=="rest";
+   bool sleep=state=="sleep"; bool rest=state=="rest"||sleep; Named<Canvas>("EskandarDream").Visibility=sleep?Visibility.Visible:Visibility.Collapsed; Named<TranslateTransform>("EskandarDreamFloat").Y=0;
    Named<Canvas>("EskandarStanding").Visibility=work||rest?Visibility.Collapsed:Visibility.Visible;
    Named<Canvas>("EskandarWorkBack").Visibility=work?Visibility.Visible:Visibility.Collapsed;
    Named<Canvas>("EskandarLaptop").Visibility=work?Visibility.Visible:Visibility.Collapsed;
@@ -353,15 +353,23 @@ namespace MajidPet {
    var move=Named<TranslateTransform>("EskandarHeadMove");
    move.X=rest?60:0;move.Y=rest?43:work?20:0;
   }
+  void SetEskandarEyesClosed(bool closed){
+   if(!IsEskandar)return;
+   var v=closed?Visibility.Collapsed:Visibility.Visible;
+   Named<Canvas>("AvatarEyes").Visibility=v;
+   Named<System.Windows.Shapes.Path>("EskandarEyeWhiteL").Visibility=v;
+   Named<System.Windows.Shapes.Path>("EskandarEyeWhiteR").Visibility=v;
+   Named<System.Windows.Shapes.Path>("AvatarBlink").Visibility=closed?Visibility.Visible:Visibility.Collapsed;
+  }
   void UpdateEskandarRest(){
    if(!IsEskandar)return;
    var now=DateTime.UtcNow;
    if(!danceEnabled||pose!="idle"||!win.IsVisible||win.IsMouseCaptureWithin){
-    if(resting){resting=false;ApplyPose(pose);}
+    if(resting||sleeping){resting=sleeping=false;restStarted=DateTime.MaxValue;ApplyPose(pose);}
     nextDance=DateTime.MaxValue;return;
    }
    if(nextDance==DateTime.MaxValue)nextDance=now+FirstDance;
-   if(!resting&&now>=nextDance){resting=true;ApplyPose("rest");}
+   if(!resting&&now>=nextDance){resting=true;restStarted=now;ApplyPose("rest");} if(resting&&!sleeping&&now-restStarted>=SleepDelay){sleeping=true;ApplyPose("sleep");}
   }
   static void TestEskandarScenes(){
    if(!IsEskandar)return;
@@ -370,7 +378,8 @@ namespace MajidPet {
    if(c.Named<Canvas>("EskandarLaptop").Visibility!=Visibility.Visible||c.Named<Canvas>("EskandarStanding").Visibility!=Visibility.Collapsed)throw new Exception("Work scene failed");
    c.ApplyPose("rest");
    if(c.Named<Canvas>("EskandarRestBack").Visibility!=Visibility.Visible||c.Named<Canvas>("EskandarLaptop").Visibility!=Visibility.Collapsed)throw new Exception("Rest scene failed");
-   c.ApplyPose("error");
+   c.ApplyPose("sleep");if(c.Named<Canvas>("EskandarDream").Visibility!=Visibility.Visible||c.Named<Canvas>("AvatarEyes").Visibility!=Visibility.Collapsed||c.Named<System.Windows.Shapes.Path>("AvatarBlink").Visibility!=Visibility.Visible)throw new Exception("Sleep scene failed");
+   c.ApplyPose("error");if(c.Named<Canvas>("EskandarDream").Visibility!=Visibility.Collapsed||c.Named<Canvas>("AvatarEyes").Visibility!=Visibility.Visible)throw new Exception("Wake failed");
    if(c.Named<Canvas>("EskandarRestBack").Visibility!=Visibility.Collapsed||c.Named<Canvas>("EskandarStanding").Visibility!=Visibility.Visible)throw new Exception("Rest interrupt failed");
   }
   void ApplyPose(string state){
@@ -381,7 +390,7 @@ namespace MajidPet {
    var smoke=Named<Canvas>("MajidSmoke");var mouth=Named<System.Windows.Shapes.Path>("Mouth");var brows=Named<System.Windows.Shapes.Path>("MajidBrows");
    double h=34,rh=34,tilt=0,stretch=1;string color="#43D9FF",m="M136 172Q150 187 164 172",b="";
    switch(state){
-    case "rest":h=rh=10;tilt=-3;stretch=.98;break;
+    case "sleep":case "rest":h=rh=10;tilt=-3;stretch=.98;break;
     case "working":h=rh=19;tilt=-7;stretch=1.08;b="M103 123L130 128M172 128L199 123";m="M140 176Q150 173 160 176";break;
     case "deploying":h=rh=21;tilt=7;stretch=1.10;b="M103 123L130 128M172 128L199 123";break;
     case "connecting":case "pairing":h=rh=30;tilt=-11;stretch=1.02;m="M144 175Q150 169 156 175Q150 181 144 175Z";break;
@@ -392,11 +401,12 @@ namespace MajidPet {
     case "success":h=rh=37;tilt=5;stretch=1.09;color="#86EFAC";m="M134 170Q150 193 166 170";break;
     case "petted":h=rh=8;tilt=-5;stretch=1.08;m="M134 171Q150 191 166 171";break;
    }
-   if(IsEskandar){color="#37251F";if(b.Length==0)b="M99 119Q117 108 135 119M165 119Q184 108 203 119";m="M136 184Q150 194 164 184";if(state=="error"||state=="offline")m="M138 191Q150 181 162 191";} l.Height=h;r.Height=rh;Canvas.SetTop(l,145-h/2);Canvas.SetTop(r,145-rh/2);l.Fill=r.Fill=Brush(color);
-   if(hl!=null)hl.Visibility=h>=25?Visibility.Visible:Visibility.Collapsed;
-   if(hr!=null)hr.Visibility=rh>=25?Visibility.Visible:Visibility.Collapsed;
+   if(IsEskandar){color="#37251F";h=Math.Min(h,19);rh=Math.Min(rh,19);if(b.Length==0)b="M98 123Q114 106 133 119M166 119Q185 105 204 121";m="M136 184Q150 193 164 184";if(state=="error"||state=="offline")m="M138 191Q150 181 162 191";if(state=="approval_needed")b="M98 119Q114 100 134 114M166 124Q186 117 204 123";} l.Height=h;r.Height=rh;Canvas.SetTop(l,(IsEskandar?139:145)-h/2);Canvas.SetTop(r,(IsEskandar?139:145)-rh/2);l.Fill=r.Fill=Brush(color);
+   if(hl!=null)hl.Visibility=h>=(IsEskandar?16:25)?Visibility.Visible:Visibility.Collapsed;
+   if(hr!=null)hr.Visibility=rh>=(IsEskandar?16:25)?Visibility.Visible:Visibility.Collapsed;
    mouth.Data=Geometry.Parse(m);mouth.Stroke=Brush(IsEskandar?"#7A3C34":color);
    if(brows!=null){brows.Visibility=b.Length>0?Visibility.Visible:Visibility.Collapsed;if(b.Length>0){brows.Data=Geometry.Parse(b);brows.Stroke=Brush(IsEskandar?"#33221B":color);}}
+   if(IsEskandar)SetEskandarEyesClosed(state=="sleep");
    scale.BeginAnimation(ScaleTransform.ScaleYProperty,null);hair.Angle=tilt;scale.ScaleY=stretch;
    if(smoke!=null)smoke.Visibility=state=="error"&&!reduced?Visibility.Visible:Visibility.Collapsed;
    if(!reduced&&(state=="success"||state=="petted"||state=="warning"||state=="error")){
@@ -533,8 +543,8 @@ namespace MajidPet {
    if(IsEskandar)UpdateEskandarRest();else UpdateDance(); if(!win.IsVisible||dancing)return;
    var gaze=Named<TranslateTransform>("AvatarGaze");var sway=Named<RotateTransform>("MajidHairSway");
    var eyes=Named<Canvas>("AvatarEyes");var blink=Named<System.Windows.Shapes.Path>("AvatarBlink");
-   if(resting){gaze.X=gaze.Y=sway.Angle=0;eyes.Visibility=Visibility.Visible;blink.Visibility=Visibility.Collapsed;return;}
-   if(reduced){gaze.X=gaze.Y=sway.Angle=0;eyes.Visibility=Visibility.Visible;blink.Visibility=Visibility.Collapsed;return;}
+   if(resting){gaze.X=gaze.Y=sway.Angle=0;SetEskandarEyesClosed(sleeping);if(sleeping)Named<TranslateTransform>("EskandarDreamFloat").Y=reduced?0:Math.Sin(clock.Elapsed.TotalSeconds*1.1)*2.5;return;}
+   if(reduced){gaze.X=gaze.Y=sway.Angle=0;eyes.Visibility=Visibility.Visible;blink.Visibility=Visibility.Collapsed;if(IsEskandar)SetEskandarEyesClosed(false);return;}
    var p=Forms.Cursor.Position;var a=win.PointToScreen(new Point(win.ActualWidth/2,win.ActualHeight/2));
    gaze.X=Math.Max(-6,Math.Min(6,(p.X-a.X)/100));gaze.Y=Math.Max(-4,Math.Min(4,(p.Y-a.Y)/100));
    sway.Angle=Math.Sin(clock.Elapsed.TotalSeconds*(pose=="working"?4:1.6))*(pose=="working"?3:1.2);

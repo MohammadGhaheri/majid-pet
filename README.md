@@ -16,12 +16,12 @@ Both characters share the WPF engine, but each installs as its own application w
 | --- | --- |
 | Orange-haired robot | Bald, expressive moustached cartoon character |
 | Persian Dash Mashti / English | Colloquial Persian / Tabrizi Azerbaijani (Persian script) / English |
-| Optional Baba Karam dance during idle | Optional lounging on a sofa in a T-shirt and shorts after 45 seconds of idle |
+| Optional Baba Karam dance during idle | Optional lounging on a sofa in a T-shirt and shorts after 45 seconds of idle; sleep with a dream cloud after another 90 seconds |
 | Hair and ear status lights | Moustache, eyebrows and shirt status lights; seated laptop scene when working |
 
 ![Eskandar expression atlas](docs/eskandar/expressions.png)
 
-[Eskandar at work](docs/eskandar/working.png) · [Eskandar relaxing](docs/eskandar/rest.png)
+[Eskandar at work](docs/eskandar/working.png) · [Eskandar relaxing](docs/eskandar/rest.png) · [Eskandar dreaming](docs/eskandar/sleep.png)
 
 From the repository folder in Windows PowerShell, install whichever character you prefer:
 
