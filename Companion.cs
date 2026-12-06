@@ -12,6 +12,7 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using System.Web.Script.Serialization;
@@ -35,11 +36,74 @@ namespace MajidPet {
   static Dictionary<string,object> ReadJson(string p){try{return Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(p));}catch{return new Dictionary<string,object>();}}
   static string Value(Dictionary<string,object> d,string key,string def=""){object v;return d.TryGetValue(key,out v)&&v!=null?Convert.ToString(v):def;}
   static SolidColorBrush Brush(string x){return new SolidColorBrush((Color)ColorConverter.ConvertFromString(x));}
-  static FrameworkElement MakeAvatar(){
-   string x="<Canvas xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" Width=\"300\" Height=\"300\"><Canvas.Resources><SolidColorBrush x:Key=\"AvatarBodyBrush\" Color=\"#1466FF\"/></Canvas.Resources>"+File.ReadAllText(Path.Combine(Home,"avatar.xaml"))+"</Canvas></Canvas>";
+  static FrameworkElement MakeAvatar(){return MakeAvatar(Path.Combine(Home,"avatar.xaml"));}
+  static FrameworkElement MakeAvatar(string skinPath){
+   string x="<Canvas xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" Width=\"300\" Height=\"300\"><Canvas.Resources><SolidColorBrush x:Key=\"AvatarBodyBrush\" Color=\"#1466FF\"/></Canvas.Resources>"+File.ReadAllText(skinPath)+"</Canvas></Canvas>";
    var doc=new System.Xml.XmlDocument(); doc.LoadXml(x); using(var reader=new System.Xml.XmlNodeReader(doc)){return (FrameworkElement)XamlReader.Load(reader);}
   }
+  // Offline gallery uses the same pose renderer as the live companion.
+  static readonly string[] GalleryStates={"idle","working","success","approval_needed","warning","error","offline","connecting","deploying","pairing","petted"};
+  static readonly string[] GalleryNames={"Online / idle","Working","Success","Approval needed","Warning","Error","Offline","Connecting","Updating","Pairing","Petted"};
+  static void SavePng(BitmapSource image,string file){
+   var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));
+   using(var output=File.Create(file)){encoder.Save(output);}
+  }
+  static BitmapSource RenderAvatar(string skin,string state){
+   var c=new Companion();
+   c.avatar=MakeAvatar(skin);
+   c.reduced=true;
+   c.ApplyPose(state);
+   // Show the optional smoke pose in the gallery, without playing animation.
+   if(state=="error")c.Named<Canvas>("MajidSmoke").Visibility=Visibility.Visible;
+   c.avatar.Measure(new Size(300,300));c.avatar.Arrange(new Rect(0,0,300,300));c.avatar.UpdateLayout();
+   var image=new RenderTargetBitmap(600,600,192,192,PixelFormats.Pbgra32);
+   image.Render(c.avatar);image.Freeze();return image;
+  }
+  static void DrawText(DrawingContext dc,string text,double x,double y,double size,string color,bool bold=false){
+   var f=new FormattedText(text,System.Globalization.CultureInfo.InvariantCulture,FlowDirection.LeftToRight,
+    new Typeface(new FontFamily("Segoe UI"),FontStyles.Normal,bold?FontWeights.SemiBold:FontWeights.Normal,FontStretches.Normal),
+    size,Brush(color),1.0);
+   dc.DrawText(f,new Point(x,y));
+  }
+  static void ExportGallery(string skin,string output){
+   Directory.CreateDirectory(output);
+   var images=new List<BitmapSource>();
+   for(int i=0;i<GalleryStates.Length;i++){
+    var image=RenderAvatar(skin,GalleryStates[i]);images.Add(image);
+    SavePng(image,Path.Combine(output,GalleryStates[i]+".png"));
+   }
+   const int width=1280,height=1112,cardW=292,cardH=304;
+   var visual=new DrawingVisual();
+   using(var dc=visual.RenderOpen()){
+    dc.DrawRectangle(Brush("#F1F5F9"),null,new Rect(0,0,width,height));
+    DrawText(dc,"MAJID  /  EXPRESSION ATLAS",32,24,16,"#C2410C",true);
+    DrawText(dc,"One robot. Eleven moods.",32,46,34,"#0F172A",true);
+    DrawText(dc,"Native WPF renders  |  Status lights follow the Ragna palette",34,96,16,"#475569");
+    for(int i=0;i<12;i++){
+     double x=32+(i%4)*308,y=140+(i/4)*320;
+     dc.DrawRoundedRectangle(Brush("#FFFFFF"),new Pen(Brush("#DDE5EE"),1),new Rect(x,y,cardW,cardH),20,20);
+     if(i<GalleryStates.Length){
+      dc.DrawImage(images[i],new Rect(x+24,y+8,244,244));
+      dc.DrawEllipse(Brush(EarColor(GalleryStates[i])),null,new Point(x+27,y+274),6,6);
+      DrawText(dc,GalleryNames[i],x+42,y+259,20,"#0F172A",true);
+      DrawText(dc,(i+1).ToString("00"),x+252,y+20,13,"#64748B");
+     }else{
+      DrawText(dc,"THE DETAILS",x+22,y+26,15,"#C2410C",true);
+      DrawText(dc,"Ears show status.",x+22,y+64,20,"#0F172A",true);
+      DrawText(dc,"Hair shows emotion.",x+22,y+96,20,"#0F172A",true);
+      DrawText(dc,"Face reacts to events.",x+22,y+128,20,"#0F172A",true);
+      DrawText(dc,"Idle has no status label.",x+22,y+180,15,"#475569");
+      DrawText(dc,"Smoke is optional.",x+22,y+205,15,"#475569");
+      DrawText(dc,"Independent companion",x+22,y+263,15,"#64748B");
+     }
+    }
+   }
+   var sheet=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);sheet.Render(visual);
+   SavePng(sheet,Path.Combine(output,"expressions.png"));
+  }
+
   [STAThread] public static void Main(string[] args){
+   if(args.Length==3&&args[0]=="--gallery"){try{ExportGallery(args[1],args[2]);}catch(Exception ex){File.WriteAllText(Path.Combine(args[2],"gallery-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Contains("--selftest")){try{var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    bool created;using(var mutex=new Mutex(true,"Local\\MajidPet.IndependentCompanion",out created)){
     if(!created)return;

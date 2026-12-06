@@ -1,29 +1,81 @@
 # Majid Pet
-A lightweight original orange-haired robot skin for the Windows Ragna desktop companion. It uses the installed WPF runtime, not a second application. The underlying UI, agent, menus, permissions, notifications, companion inventory and existing motion logic stay in place.
 
-## Usage
-Run from Windows PowerShell in this repository:
+**One robot. Eleven moods.**
+
+Majid is an independent Windows desktop companion inspired by Ragna Pet. It reacts to local Ragna Agent events through expressive eyes, orange hair, and status-colored ear lights. It can coexist with the official Ragna Pet; no official installation files or runtime receipts are changed.
+
+![Majid expression atlas](docs/gallery/expressions.png)
+
+[Full expression gallery and individual transparent PNGs](docs/gallery/README.md)
+
+## Install on Windows
+
+### Requirements
+
+- 64-bit Windows 10 or 11.
+- Windows PowerShell 5.1 and .NET Framework 4.x with WPF and its C# compiler (normally present on supported Windows systems).
+- The official Ragna Agent and Pet installed and running for live event reactions and opening official controls.
+- Permission to register a scheduled task for your own interactive Windows session.
+
+### Installation
+
+Clone this repository, or use **Code → Download ZIP** on GitHub and extract it. Open Windows PowerShell in the extracted project directory.
+
 ```powershell
-powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Skin.ps1 -Mode Check
-powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Skin.ps1 -Mode Apply
+git clone https://github.com/MohammadGhaheri/majid-pet.git
+cd majid-pet
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode Install
 ```
-Restart the Pet only, not the Agent. To revert, use the same command with `-Mode Restore` and restart the Pet. The installer stores a local backup outside the repository. It refuses incompatible layouts and does not overwrite an updated, unmodified runtime on restore. Ragna updates may overwrite the skin; re-check compatibility before reapplying.
 
-## Scope
-Original vector art and visual state adapter only; no Ragna source, tokens, user logs or machine configuration are distributed. Hair reacts to working, error, success and offline state. Smoke is a visual error indicator. Toolbox animations are not included in this initial appearance-only release. No external runtime dependencies.
+If you downloaded the ZIP, skip the first two commands and run the third command in its extracted folder. The install script compiles the companion locally, validates the avatar, registers its own sign-in task and starts Majid. The execution policy argument applies only to that PowerShell process. Review the script before running it.
 
-Unofficial customization, not affiliated with Ragna.
+When both companions appear on your desktop, open the official Ragna panel and choose **Hide to tray**. Ragna remains active in the tray while Majid stays on your desktop.
 
-## Compatibility warning
-Ragna alpha.49 verifies its installed Pet files against the official release manifest and automatically repairs modified files, so the patch is not a persistent installation. Do not disable or modify integrity checks. Keep the official runtime intact for normal use; the visual state tests can be run with Test-Visuals.ps1. A supported skin extension point is needed for durable native integration.
+### Using Majid
 
-The visual layer maps 12 native states to expressions, eye color, hair poses and movement. Hearts and floating expression symbols are replaced by facial and hair reactions. Existing cursor tracking and blinking are preserved.
+- Drag the avatar to reposition it; the location is remembered.
+- Click once to pet Majid. Hair and face react when the companion is idle.
+- Double-click Majid (or click the status label when visible) to open the official Ragna panel.
+- Right-click Majid for its own tray, exit and Ragna controls.
+- The status label is hidden while idle and appears below the robot during other states.
+- The ear lights follow Ragna's status-color palette. Motion respects Ragna's reduced-motion preference.
 
-## Local copy preview
-Preview.ps1 -Mode Start builds a local copy of the installed Pet outside the repository, applies the skin and starts the preview instead of the original UI. The signed official installation, Agent process and official startup task remain unchanged. The preview does not emit an official runtime receipt. On an official restart request it closes and hands control to the stock Pet. Use Preview.ps1 -Mode Restore to return to the official Pet at any time. This is a temporary preview, not a permanent replacement. Local vendor files are never published.
+Majid observes local task events read-only. It does not duplicate Ragna's actual controls, process approvals, claim rewards, or stop the Agent. The official Ragna app remains responsible for authentication, permissions, updates, and task execution. Some states are inferred from recent local events rather than the live official UI.
 
-## Optional release launcher
-Run ReleaseLauncher.ps1 -Mode Install to register a per-user Windows task that checks every two minutes for a new official Pet version and a fresh matching runtime receipt. It attempts the local preview once per new version, only after official startup is confirmed. It never writes official files or receipts, and does not retry if the official Pet takes over again. The preview remains temporary. Use ReleaseLauncher.ps1 -Mode Uninstall to remove the task. The current installed version is recorded as baseline, not treated as an update.
+### Updating and uninstalling
 
-## Independent companion (recommended local mode)
-Companion.ps1 -Mode Install compiles and installs the independent Majid desktop companion alongside the genuine Ragna Pet. It disables the previous replacement launcher and overlay tasks. Hide the official Pet using its own Hide to tray control; Majid stays visible independently. Click the Majid status badge or double-click the avatar to open the official controls using Ragna's existing Show event. Majid observes local task events read-only and has its own drag, facial reactions, tray and exit controls. It does not duplicate official panels, submit companion rewards or alter signed runtime receipts. It respects the Ragna reduced-motion preference. Use Companion.ps1 -Mode Uninstall to stop and remove its startup task. No official files are redistributed.
+After pulling a newer version or extracting an updated ZIP, run the installation command again to rebuild and restart Majid only.
+
+To stop Majid and remove its automatic sign-in task:
+
+```powershell
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode Uninstall
+```
+
+This leaves the official Ragna installation untouched. Majid's local files remain under `%LOCALAPPDATA%\MajidPet\Companion` and can be removed separately if no longer needed.
+
+## Reproduce the expression gallery
+
+```powershell
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Gallery.ps1
+```
+
+The gallery uses the same WPF avatar and pose renderer as the live companion. It creates eleven transparent 600 × 600 PNGs and a 1280 × 1112 expression atlas under `docs/gallery`. It compiles a separate temporary executable and does not stop Majid or Ragna, access real task data, or simulate Agent events. The static error image includes the optional smoke effect, which is hidden in the live app when reduced motion is enabled.
+
+## Project structure
+
+| File | Purpose |
+| --- | --- |
+| `Companion.cs` | Independent companion, expressions, status palette, event reader and gallery renderer |
+| `Companion.ps1` | Local build, install, stop and uninstall |
+| `avatar.xaml` | Original vector artwork |
+| `Gallery.ps1` | Reproducible offline gallery export |
+| `docs/gallery/` | Atlas and individual poses |
+
+Earlier patch and preview scripts (`Skin.ps1`, `Preview.ps1`, `ReleaseLauncher.ps1`) are historical experiments, **not the recommended installation path**. Ragna verifies its official runtime and may restore or restart it. Use the independent companion instead.
+
+## Privacy and compatibility
+
+No Ragna source code, tokens, private logs, configuration files or machine-specific data are redistributed. The artwork and generated gallery are original Majid project assets. Ragna's local event format may change with future releases, so compatibility is not guaranteed. Tested on the author's Windows machine with Ragna 2.0.0-alpha.49; a clean installation on a second machine has not yet been verified.
+
+Unofficial community project, not affiliated with Ragna.
