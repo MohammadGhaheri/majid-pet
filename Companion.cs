@@ -103,12 +103,12 @@ namespace MajidPet {
   }
 
   static void ExportDancePreview(string output){
-   double[] times={.25,1.25,2.4,3.8,4.35,6.6};
+   double[] times={.65,1.72,2.38,3.8,5.36,7.15};
    var visual=new DrawingVisual();
    using(var dc=visual.RenderOpen()){
     dc.DrawRectangle(Brush("#F1F5F9"),null,new Rect(0,0,960,760));
     DrawText(dc,"MAJID  /  SHAPO 6/8",26,20,16,"#C2410C",true);
-    DrawText(dc,"Six-eight groove",26,42,32,"#0F172A",true);
+    DrawText(dc,"Baba Karam groove",26,42,32,"#0F172A",true);
     DrawText(dc,"Native animation frames   |   8 bars at 120 dotted-quarter BPM",28,88,15,"#475569");
     for(int i=0;i<times.Length;i++){
      var c=new Companion();c.avatar=MakeAvatar();c.ApplyPose("idle");
@@ -379,11 +379,14 @@ namespace MajidPet {
    label.Text=ChoosePhrase("dance");status.Visibility=Visibility.Visible;
    DanceFrame(0);
   }
-  // An original, silent 6/8-inspired routine: eight bars, two dotted-quarter
-  // beats per bar, three subdivisions per beat. Accent counts 1 and 4.
+  // Baba Karam character-dance inspired: brim salute, grounded triple
+  // steps, isolated shoulder shimmies, open elbows and a final salute.
+  // Eight bars in compound duple meter, not a reconstruction of a specific dance.
+  static double Ease(double x){x=Math.Max(0,Math.Min(1,x));return x*x*(3-2*x);}
+  static double Phrase(double t,double a,double b){return Ease((t-a)/.22)*Ease((b-t)/.22);}
   static double BeatAccent(double beat){
    double f=beat-Math.Floor(beat);
-   return Math.Exp(-5.4*f)*Math.Sin(Math.PI*Math.Min(1,f*3));
+   return Math.Exp(-4.2*f)*Math.Sin(Math.PI*Math.Min(1,f*3));
   }
   void DanceFrame(double t){
    var body=Named<RotateTransform>("MajidDanceBody");
@@ -396,44 +399,48 @@ namespace MajidPet {
    var footL=Named<TranslateTransform>("MajidDanceFootL");
    var footR=Named<TranslateTransform>("MajidDanceFootR");
    var gaze=Named<TranslateTransform>("AvatarGaze");
-   double beat=t*2.0;                    // dotted-quarter = 120 bpm
-   double bar=beat/2.0;                  // 6/8: 1-2-3 / 4-5-6
-   double swing=Math.Sin(Math.PI*beat);  // alternating weight transfers
-   double pulse=Math.Sin(Math.PI*beat*3);
+   var shoulderL=Named<TranslateTransform>("MajidShoulderL");
+   var shoulderR=Named<TranslateTransform>("MajidShoulderR");
+   var salute=Named<Canvas>("MajidSaluteHand");
+   double beat=t*2.0,bar=beat/2.0;
+   double phase=beat-Math.Floor(beat),swing=Math.Sin(Math.PI*beat);
+   double triple=Math.Sin(2*Math.PI*phase*3);
    double accent=BeatAccent(beat);
-   double env=Math.Min(1,Math.Max(0,Math.Min(t*5,(DanceLength.TotalSeconds-t)*5)));
-   double turn=Math.Sin(Math.PI*bar*.5);
-   // Phrases: shoulders, alternating open hands, a jaunty high-hand pose,
-   // then both elbows pulse before the final return to rest.
-   int section=Math.Min(3,(int)(bar/2));
-   double armL,armR;
-   switch(section){
-    case 0:armL=18+16*swing+7*pulse;armR=-18+16*swing-7*pulse;break;
-    case 1:armL=34+30*swing+8*pulse;armR=-34+30*swing-8*pulse;break;
-    case 2:armL=22+16*swing+9*pulse;armR=-65+14*swing+6*pulse;break;
-    default:armL=42+15*swing+12*pulse;armR=-42+15*swing-12*pulse;break;
-   }
-   body.Angle=env*(6.5*swing+1.6*turn);
-   bounce.X=env*9*swing;bounce.Y=-env*(2+8*accent+1.7*pulse);
-   left.Angle=env*armL;right.Angle=env*armR;
-   footL.X=-env*4*Math.Max(0,-swing);footR.X=env*4*Math.Max(0,swing);
-   footL.Y=-env*7*Math.Max(0,-swing)*(.5+.5*accent);
-   footR.Y=-env*7*Math.Max(0,swing)*(.5+.5*accent);
-   hair.Angle=env*3*Math.Sin(Math.PI*beat-.5);
-   hat.Angle=env*(-4.5*Math.Sin(Math.PI*beat-.7)+(section==2?7:0));
-   hatLift.Y=-env*3*accent;
-   gaze.X=env*4*swing;gaze.Y=0;
+   double env=Ease(t/.24)*Ease((DanceLength.TotalSeconds-t)/.24);
+   double greeting=Phrase(t,.12,1.35)+Phrase(t,6.65,7.88);
+   double shimmy=Phrase(t,1.35,3.55)+.65*Phrase(t,5.1,6.65);
+   double open=Phrase(t,3.35,5.15);
+   double shoulder=env*shimmy*triple;
+   double weight=env*(1-.65*greeting)*swing;
+   // Strong planted steps and quick closing steps, rather than hopping.
+   body.Angle=3.8*weight+2.6*shoulder-5*greeting;
+   bounce.X=12*weight;bounce.Y=env*(2*accent+1.3*triple)+3*greeting;
+   shoulderL.Y=-4*shoulder;shoulderR.Y=4*shoulder;
+   left.Angle=env*(18+22*open+11*swing+7*shimmy*triple);
+   right.Angle=env*(-18-22*open+11*swing-7*shimmy*triple);
+   // A foreground articulated hand touches the brim during the looti salute.
+   salute.Visibility=greeting>.015?Visibility.Visible:Visibility.Collapsed;
+   salute.Opacity=greeting;
+   Named<System.Windows.Shapes.Path>("MajidRightArmShape").Opacity=1-greeting;
+   var reach=Named<TranslateTransform>("MajidSaluteReach");
+   reach.X=0;reach.Y=(1-greeting)*24;
+   var saluteTilt=Named<RotateTransform>("MajidSaluteTilt");saluteTilt.Angle=-3*weight;
+   footL.X=-10*Math.Max(0,-weight);footR.X=10*Math.Max(0,weight);
+   footL.Y=-env*3*Math.Max(0,-swing)*Math.Max(0,triple);
+   footR.Y=-env*3*Math.Max(0,swing)*Math.Max(0,triple);
+   hair.Angle=env*2*Math.Sin(Math.PI*beat-.5);
+   hat.Angle=-7+env*(-4*weight-8*greeting+1.5*shimmy*triple);
+   hatLift.Y=-env*(2*accent+2*greeting);
+   gaze.X=env*5*swing;gaze.Y=2*greeting;
   }
   void ResetDanceTransforms(){
-   Named<RotateTransform>("MajidDanceBody").Angle=0;
-   var bounce=Named<TranslateTransform>("MajidDanceBounce");bounce.X=bounce.Y=0;
-   Named<RotateTransform>("MajidDanceArmL").Angle=0;
-   Named<RotateTransform>("MajidDanceArmR").Angle=0;
-   Named<RotateTransform>("MajidHairSway").Angle=0;
-   Named<RotateTransform>("MajidShapoTilt").Angle=0;
-   foreach(string name in new[]{"MajidShapoLift","MajidDanceFootL","MajidDanceFootR","AvatarGaze"}){
+   foreach(string name in new[]{"MajidDanceBody","MajidDanceArmL","MajidDanceArmR","MajidHairSway","MajidShapoTilt","MajidSaluteTilt"})Named<RotateTransform>(name).Angle=0;
+   foreach(string name in new[]{"MajidDanceBounce","MajidShapoLift","MajidDanceFootL","MajidDanceFootR","AvatarGaze","MajidShoulderL","MajidShoulderR","MajidSaluteReach"}){
     var move=Named<TranslateTransform>(name);move.X=move.Y=0;
    }
+   Named<System.Windows.Shapes.Path>("MajidRightArmShape").Opacity=1;
+   Named<Canvas>("MajidSaluteHand").Visibility=Visibility.Collapsed;
+   Named<Canvas>("MajidSaluteHand").Opacity=0;
    Named<Canvas>("MajidShapo").Visibility=Visibility.Collapsed;
   }
 
@@ -460,7 +467,7 @@ namespace MajidPet {
   static void TestDance(){
    var c=new Companion();c.avatar=MakeAvatar(); if(c.Named<Canvas>("MajidShapo").Visibility!=Visibility.Collapsed)throw new Exception("Hat visible at rest"); c.Named<Canvas>("MajidShapo").Visibility=Visibility.Visible;
    for(int i=0;i<80;i++)c.DanceFrame(i*.1);
-   c.DanceFrame(.7);
+   c.DanceFrame(.7); if(c.Named<Canvas>("MajidSaluteHand").Visibility!=Visibility.Visible)throw new Exception("Missing brim salute"); c.DanceFrame(2.4); if(c.Named<Canvas>("MajidSaluteHand").Visibility!=Visibility.Collapsed)throw new Exception("Salute did not clear");
    if(Math.Abs(c.Named<RotateTransform>("MajidDanceArmL").Angle)<.01)throw new Exception("Dance arm did not move");
    c.ResetDanceTransforms();
    if(c.Named<RotateTransform>("MajidDanceBody").Angle!=0||c.Named<TranslateTransform>("MajidDanceBounce").Y!=0||c.Named<RotateTransform>("MajidDanceArmL").Angle!=0||c.Named<RotateTransform>("MajidDanceArmR").Angle!=0)throw new Exception("Dance reset failed"); if(c.Named<Canvas>("MajidShapo").Visibility!=Visibility.Collapsed||c.Named<RotateTransform>("MajidShapoTilt").Angle!=0||c.Named<TranslateTransform>("MajidDanceFootL").Y!=0||c.Named<TranslateTransform>("MajidDanceFootR").Y!=0)throw new Exception("Hat or foot reset failed");
