@@ -1,6 +1,6 @@
 <!-- MajidSkin v0.1: original vector artwork -->
       <Ellipse Canvas.Left="67" Canvas.Top="264" Width="166" Height="15" Fill="#334155" Opacity=".18"/>
-      <Canvas Width="300" Height="300">
+      <Canvas Width="300" Height="300"><Canvas.RenderTransform><TransformGroup><RotateTransform x:Name="MajidDanceBody" CenterX="150" CenterY="210"/><TranslateTransform x:Name="MajidDanceBounce"/></TransformGroup></Canvas.RenderTransform>
        <Canvas.Resources>
         <LinearGradientBrush x:Key="MajidShell" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#E4EDF5" Offset=".45"/><GradientStop Color="#8497AC" Offset="1"/></LinearGradientBrush>
         <LinearGradientBrush x:Key="MajidScreen" StartPoint="0,0" EndPoint=".8,1"><GradientStop Color="#354C68" Offset="0"/><GradientStop Color="#101B2D" Offset=".45"/><GradientStop Color="#050C19" Offset="1"/></LinearGradientBrush>
@@ -9,7 +9,7 @@
        <Ellipse Canvas.Left="88" Canvas.Top="236" Width="47" Height="37" Fill="{StaticResource MajidShell}" Stroke="#64748B" StrokeThickness="2"/>
        <Ellipse Canvas.Left="165" Canvas.Top="236" Width="47" Height="37" Fill="{StaticResource MajidShell}" Stroke="#64748B" StrokeThickness="2"/>
        <Path Data="M93 261Q109 269 130 260M170 260Q191 269 207 261" Stroke="#42D8FF" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-       <Path Data="M91 200Q53 195 53 226Q55 243 76 241L100 219M209 200Q247 195 247 226Q245 243 224 241L200 219" Fill="{StaticResource MajidShell}" Stroke="#788BA1" StrokeThickness="2"/>
+       <Path Data="M91 200Q53 195 53 226Q55 243 76 241L100 219" Fill="{StaticResource MajidShell}" Stroke="#788BA1" StrokeThickness="2"><Path.RenderTransform><RotateTransform x:Name="MajidDanceArmL" CenterX="96" CenterY="202"/></Path.RenderTransform></Path><Path Data="M209 200Q247 195 247 226Q245 243 224 241L200 219" Fill="{StaticResource MajidShell}" Stroke="#788BA1" StrokeThickness="2"><Path.RenderTransform><RotateTransform x:Name="MajidDanceArmR" CenterX="204" CenterY="202"/></Path.RenderTransform></Path>
        <Path Data="M102 191Q150 177 198 191L207 228Q203 251 150 253Q97 251 93 228Z" Fill="{StaticResource MajidShell}" Stroke="#6B7F96" StrokeThickness="2"/>
        <Rectangle Canvas.Left="126" Canvas.Top="207" Width="48" Height="34" RadiusX="12" RadiusY="12" Fill="#14283C" Stroke="{DynamicResource AvatarBodyBrush}" StrokeThickness="3"/>
        <Path Data="M137 230V217L150 226L163 217V230" Stroke="#67E8F9" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>

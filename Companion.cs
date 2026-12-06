@@ -104,7 +104,7 @@ namespace MajidPet {
 
   [STAThread] public static void Main(string[] args){
    if(args.Length==3&&args[0]=="--gallery"){try{ExportGallery(args[1],args[2]);}catch(Exception ex){File.WriteAllText(Path.Combine(args[2],"gallery-error.txt"),ex.ToString());Environment.Exit(1);}return;}
-   if(args.Contains("--selftest")){try{TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
+   if(args.Contains("--selftest")){try{TestDance();TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    bool created;using(var mutex=new Mutex(true,"Local\\MajidPet.IndependentCompanion",out created)){
     if(!created)return;
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
@@ -134,11 +134,14 @@ namespace MajidPet {
    art.MouseLeftButtonUp+=(s,e)=>{if(art.IsMouseCaptured){art.ReleaseMouseCapture();if(!dragging){patUntil=DateTime.UtcNow.AddSeconds(2);RefreshPose();}}};
    status.MouseLeftButtonUp+=(s,e)=>OpenOfficial();
    SelectLanguage(Value(ReadJson(Path.Combine(Home,"language.json")),"language","fa"),false);
+   danceEnabled=Value(ReadJson(Path.Combine(Home,"dance.json")),"enabled","True").Equals("True",StringComparison.OrdinalIgnoreCase);
    var menu=new ContextMenu();
    var open=new MenuItem{Header="Open Ragna controls"};open.Click+=(s,e)=>OpenOfficial();menu.Items.Add(open);
    var hide=new MenuItem{Header="Hide Majid to tray"};hide.Click+=(s,e)=>win.Hide();menu.Items.Add(hide);
    var exit=new MenuItem{Header="Exit Majid only"};exit.Click+=(s,e)=>Exit();menu.Items.Add(exit);
    var langMenu=new MenuItem{Header="Personality / Language"}; foreach(string lang in new[]{"fa","en"}){string selected=lang;var item=new MenuItem{Header=lang=="fa"?"فارسی - داش مشتی":"English"};item.Click+=(a,b)=>{SelectLanguage(selected,true);RefreshPose();};langMenu.Items.Add(item);} var reload=new MenuItem{Header="Reload personality"};reload.Click+=(a,b)=>{SelectLanguage(language,false);RefreshPose();};langMenu.Items.Add(reload);menu.Items.Add(langMenu);
+   var danceMenu=new MenuItem{Header="Idle dance",IsCheckable=true,IsChecked=danceEnabled};danceMenu.Click+=(a,b)=>SetDanceEnabled(danceMenu.IsChecked);menu.Items.Add(danceMenu);
+   var previewDance=new MenuItem{Header="Dance now"};previewDance.Click+=(a,b)=>{if(CanDance())StartDance(DateTime.UtcNow);};menu.Items.Add(previewDance);
    stack.ContextMenu=menu;
    var trayMenu=new Forms.ContextMenuStrip();
    trayMenu.Items.Add("Show Majid",null,(s,e)=>{win.Show();});
@@ -149,7 +152,7 @@ namespace MajidPet {
    tray.DoubleClick+=(s,e)=>{if(win.IsVisible)win.Hide();else win.Show();};
    win.Closing+=(s,e)=>{if(!closing){e.Cancel=true;win.Hide();}};
    timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};timer.Tick+=(s,e)=>{try{Tick();}catch{}};
-   motion=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(85)};motion.Tick+=(s,e)=>{try{Animate();}catch{}};
+   motion=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(33)};motion.Tick+=(s,e)=>{try{Animate();}catch{}};
    Tick();timer.Start();motion.Start();win.Show();
    File.WriteAllText(Path.Combine(Home,"ready.txt"),DateTime.UtcNow.ToString("o"));
   }
@@ -278,8 +281,8 @@ namespace MajidPet {
    if(agentKnown&&!agentPresent)state="offline";
    else if(agentKnown&&agentPresent&&state=="idle"&&connectionKnown&&!connected)state="offline";
    if(DateTime.UtcNow<patUntil&&(state=="idle"||state=="success"))state="petted";
-   if(state!=pose){pose=state;ApplyPose(state);}
-   if(phraseState!=state){phraseState=state;label.Text=ChoosePhrase(state);} status.Visibility=state=="idle"?Visibility.Collapsed:Visibility.Visible;
+   if(state!=pose){StopDance();pose=state;ApplyPose(state);nextDance=state=="idle"?DateTime.UtcNow+FirstDance:DateTime.MaxValue;}
+   if(!dancing){if(phraseState!=state){phraseState=state;label.Text=ChoosePhrase(state);} status.Visibility=state=="idle"?Visibility.Collapsed:Visibility.Visible;}
   }
   T Named<T>(string n) where T:class{return avatar.FindName(n) as T;}
   // Match Ragna's current status-dot palette, not the general body accent.
@@ -332,8 +335,77 @@ namespace MajidPet {
     scale.BeginAnimation(ScaleTransform.ScaleYProperty,a);
    }
   }
+  // Silent idle dance. Independent of Ragna's reduced-motion preference,
+  // but always respects the Windows accessibility animation switch.
+  bool danceEnabled=true,dancing=false;
+  DateTime nextDance=DateTime.MaxValue,danceStart;
+  static readonly TimeSpan FirstDance=TimeSpan.FromSeconds(45),DanceLength=TimeSpan.FromSeconds(8),DanceBreak=TimeSpan.FromSeconds(90);
+  bool CanDance(){return danceEnabled&&SystemParameters.ClientAreaAnimation&&pose=="idle"&&win!=null&&win.IsVisible&&!win.IsMouseCaptureWithin;}
+  void SetDanceEnabled(bool enabled){
+   danceEnabled=enabled;
+   try{File.WriteAllText(Path.Combine(Home,"dance.json"),Json.Serialize(new Dictionary<string,bool>{{"enabled",enabled}}));}catch{}
+   StopDance();
+   nextDance=enabled&&pose=="idle"?DateTime.UtcNow+FirstDance:DateTime.MaxValue;
+  }
+  void StartDance(DateTime now){
+   if(!CanDance())return;
+   dancing=true;danceStart=now;
+   label.Text=language=="fa"?"بزن بریم داش!":"Let's dance, boss!";
+   status.Visibility=Visibility.Visible;
+  }
+  void DanceFrame(double t){
+   var body=Named<RotateTransform>("MajidDanceBody");
+   var bounce=Named<TranslateTransform>("MajidDanceBounce");
+   var left=Named<RotateTransform>("MajidDanceArmL");
+   var right=Named<RotateTransform>("MajidDanceArmR");
+   var hair=Named<RotateTransform>("MajidHairSway");
+   // Alternating shoulder drops, bent-arm gestures, short bounce and hair follow-through.
+   double beat=t*Math.PI*2*1.35;
+   double env=Math.Min(1,Math.Max(0,Math.Min(t*4,(DanceLength.TotalSeconds-t)*4)));
+   body.Angle=env*(6*Math.Sin(beat)+2*Math.Sin(beat*.5));
+   bounce.X=env*7*Math.Sin(beat*.5);bounce.Y=-env*(2+5*Math.Abs(Math.Sin(beat)));
+   left.Angle=env*(-20+30*Math.Sin(beat+.35));
+   right.Angle=env*(20+30*Math.Sin(beat+Math.PI+.35));
+   hair.Angle=env*8*Math.Sin(beat-.55);
+  }
+  void ResetDanceTransforms(){
+   Named<RotateTransform>("MajidDanceBody").Angle=0;
+   var bounce=Named<TranslateTransform>("MajidDanceBounce");bounce.X=bounce.Y=0;
+   Named<RotateTransform>("MajidDanceArmL").Angle=0;
+   Named<RotateTransform>("MajidDanceArmR").Angle=0;
+   Named<RotateTransform>("MajidHairSway").Angle=0;
+  }
+  void StopDance(){
+   if(!dancing)return;
+   dancing=false;ResetDanceTransforms();phraseState=null;
+   if(pose=="idle"){label.Text="";status.Visibility=Visibility.Collapsed;}
+  }
+  void UpdateDance(){
+   var now=DateTime.UtcNow;
+   if(!CanDance()){
+    StopDance();
+    if(pose!="idle"||!danceEnabled)nextDance=DateTime.MaxValue;
+    else nextDance=now+FirstDance;
+    return;
+   }
+   if(dancing){
+    double t=(now-danceStart).TotalSeconds;
+    if(t>=DanceLength.TotalSeconds){StopDance();nextDance=now+DanceBreak;}
+    else DanceFrame(Math.Max(0,t));
+   }else if(nextDance==DateTime.MaxValue)nextDance=now+FirstDance;
+   else if(now>=nextDance)StartDance(now);
+  }
+  static void TestDance(){
+   var c=new Companion();c.avatar=MakeAvatar();
+   for(int i=0;i<80;i++)c.DanceFrame(i*.1);
+   c.DanceFrame(.7);
+   if(Math.Abs(c.Named<RotateTransform>("MajidDanceArmL").Angle)<.01)throw new Exception("Dance arm did not move");
+   c.ResetDanceTransforms();
+   if(c.Named<RotateTransform>("MajidDanceBody").Angle!=0||c.Named<TranslateTransform>("MajidDanceBounce").Y!=0||c.Named<RotateTransform>("MajidDanceArmL").Angle!=0||c.Named<RotateTransform>("MajidDanceArmR").Angle!=0)throw new Exception("Dance reset failed");
+  }
+
   void Animate(){
-   if(!win.IsVisible)return;
+   UpdateDance(); if(!win.IsVisible||dancing)return;
    var gaze=Named<TranslateTransform>("AvatarGaze");var sway=Named<RotateTransform>("MajidHairSway");
    var eyes=Named<Canvas>("AvatarEyes");var blink=Named<System.Windows.Shapes.Path>("AvatarBlink");
    if(reduced){gaze.X=gaze.Y=sway.Angle=0;eyes.Visibility=Visibility.Visible;blink.Visibility=Visibility.Collapsed;return;}
