@@ -1,7 +1,19 @@
   # MajidSkin visual-only state adapter
   $mh=$window.FindName('MajidHairTilt');$ms=$window.FindName('MajidHairScale');$sm=$window.FindName('MajidSmoke')
+  # Keep the original named element and state logic; only suppress its artwork.
+  $window.FindName('AvatarHearts').Opacity=0
   if($mh -and $ms -and $sm){
-    $mh.Angle=switch($state){'offline'{-13};'unlinked'{-13};'error'{9};'working'{-6};'approval_needed'{7};default{0}}
-    $ms.ScaleY=switch($state){'offline'{.80};'unlinked'{.80};'working'{1.07};'error'{1.10};'success'{1.06};default{1.0}}
+    $ms.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty,$null)
+    $mh.Angle=switch($state){'offline'{-13};'unlinked'{-13};'error'{9};'working'{-6};'approval_needed'{7};'petted'{-5};'success'{5};default{0}}
+    $ms.ScaleY=switch($state){'offline'{.80};'unlinked'{.80};'working'{1.07};'error'{1.10};'success'{1.10};'petted'{1.08};default{1.0}}
     $sm.Visibility=if($state -eq 'error' -and $script:avatarMotion){'Visible'}else{'Collapsed'}
+    if($state -in @('petted','success') -and $script:avatarMotion -and [Windows.SystemParameters]::ClientAreaAnimation){
+      $bounce=[Windows.Media.Animation.DoubleAnimation]::new()
+      $bounce.From=$ms.ScaleY;$bounce.To=1.24
+      $bounce.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(210))
+      $bounce.AutoReverse=$true
+      $bounce.RepeatBehavior=[Windows.Media.Animation.RepeatBehavior]::new([double]2)
+      $bounce.FillBehavior=[Windows.Media.Animation.FillBehavior]::Stop
+      $ms.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty,$bounce)
+    }
   }
