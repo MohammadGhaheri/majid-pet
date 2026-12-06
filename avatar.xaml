@@ -25,13 +25,14 @@
        <Canvas x:Name="AvatarEyes" Width="300" Height="300"><Canvas.RenderTransform><TranslateTransform x:Name="AvatarGaze"/></Canvas.RenderTransform>
         <Ellipse x:Name="PupilL" Canvas.Left="104" Canvas.Top="128" Width="25" Height="34" Fill="#43D9FF"/>
         <Ellipse x:Name="PupilR" Canvas.Left="173" Canvas.Top="128" Width="25" Height="34" Fill="#43D9FF"/>
-        <Ellipse Canvas.Left="111" Canvas.Top="132" Width="8" Height="10" Fill="White" Opacity=".9"/>
-        <Ellipse Canvas.Left="180" Canvas.Top="132" Width="8" Height="10" Fill="White" Opacity=".9"/>
+        <Ellipse x:Name="MajidHighlightL" Canvas.Left="111" Canvas.Top="132" Width="8" Height="10" Fill="White" Opacity=".9"/>
+        <Ellipse x:Name="MajidHighlightR" Canvas.Left="180" Canvas.Top="132" Width="8" Height="10" Fill="White" Opacity=".9"/>
        </Canvas>
        <Path x:Name="AvatarBlink" Visibility="Collapsed" Data="M106 149Q118 158 130 149M172 149Q184 158 196 149" Stroke="#67E8F9" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+       <Path x:Name="MajidBrows" Visibility="Collapsed" Data="M103 123L130 128M172 128L199 123" Stroke="#67E8F9" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
        <Path x:Name="Mouth" Data="M136 172Q150 187 164 172" Stroke="#67E8F9" StrokeThickness="4.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
        <Canvas x:Name="MajidHairGroup" Width="300" Height="300" RenderTransformOrigin=".5,.30">
-        <Canvas.RenderTransform><TransformGroup><ScaleTransform x:Name="MajidHairScale"/><RotateTransform x:Name="MajidHairTilt"/></TransformGroup></Canvas.RenderTransform>
+        <Canvas.RenderTransform><TransformGroup><ScaleTransform x:Name="MajidHairScale"/><RotateTransform x:Name="MajidHairTilt"/><RotateTransform x:Name="MajidHairSway"/></TransformGroup></Canvas.RenderTransform>
         <Path Data="M72 106C52 83 62 57 84 54C71 38 82 22 107 34C99 13 119 9 137 30C154 12 182 6 214 12C203 22 196 30 193 37C218 26 244 28 253 38C230 47 222 60 223 73C246 69 254 85 231 106C221 83 204 79 183 84C151 92 126 78 106 88C90 93 80 99 72 106Z" Fill="{StaticResource MajidHair}" Stroke="#A53E09" StrokeThickness="2"/>
         <Path Data="M81 86C92 61 113 55 145 61C170 61 190 44 214 41M105 75C130 48 152 39 186 31M84 67Q91 49 111 47M153 77Q190 72 219 55" Stroke="#FFE2A4" StrokeThickness="4" StrokeStartLineCap="Round" Opacity=".65"/>
        </Canvas>

@@ -13,3 +13,8 @@ Restart the Pet only, not the Agent. To revert, use the same command with `-Mode
 Original vector art and visual state adapter only; no Ragna source, tokens, user logs or machine configuration are distributed. Hair reacts to working, error, success and offline state. Smoke is a visual error indicator. Toolbox animations are not included in this initial appearance-only release. No external runtime dependencies.
 
 Unofficial customization, not affiliated with Ragna.
+
+## Compatibility warning
+Ragna alpha.49 verifies its installed Pet files against the official release manifest and automatically repairs modified files, so the patch is not a persistent installation. Do not disable or modify integrity checks. Keep the official runtime intact for normal use; the visual state tests can be run with Test-Visuals.ps1. A supported skin extension point is needed for durable native integration.
+
+The visual layer maps 12 native states to expressions, eye color, hair poses and movement. Hearts and floating expression symbols are replaced by facial and hair reactions. Existing cursor tracking and blinking are preserved.

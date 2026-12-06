@@ -1,19 +1,77 @@
-  # MajidSkin visual-only state adapter
-  $mh=$window.FindName('MajidHairTilt');$ms=$window.FindName('MajidHairScale');$sm=$window.FindName('MajidSmoke')
-  # Keep the original named element and state logic; only suppress its artwork.
-  $window.FindName('AvatarHearts').Opacity=0
-  if($mh -and $ms -and $sm){
-    $ms.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty,$null)
-    $mh.Angle=switch($state){'offline'{-13};'unlinked'{-13};'error'{9};'working'{-6};'approval_needed'{7};'petted'{-5};'success'{5};default{0}}
-    $ms.ScaleY=switch($state){'offline'{.80};'unlinked'{.80};'working'{1.07};'error'{1.10};'success'{1.10};'petted'{1.08};default{1.0}}
-    $sm.Visibility=if($state -eq 'error' -and $script:avatarMotion){'Visible'}else{'Collapsed'}
-    if($state -in @('petted','success') -and $script:avatarMotion -and [Windows.SystemParameters]::ClientAreaAnimation){
-      $bounce=[Windows.Media.Animation.DoubleAnimation]::new()
-      $bounce.From=$ms.ScaleY;$bounce.To=1.24
-      $bounce.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(210))
-      $bounce.AutoReverse=$true
-      $bounce.RepeatBehavior=[Windows.Media.Animation.RepeatBehavior]::new([double]2)
-      $bounce.FillBehavior=[Windows.Media.Animation.FillBehavior]::Stop
-      $ms.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty,$bounce)
-    }
+# Majid visual state layer. No network, state transitions or Agent operations.
+function Set-MajidVisual([string]$state,[bool]$animate=$true){
+  $hair=$window.FindName('MajidHairTilt');$scale=$window.FindName('MajidHairScale')
+  $smoke=$window.FindName('MajidSmoke');$brows=$window.FindName('MajidBrows')
+  $left=$window.FindName('PupilL');$right=$window.FindName('PupilR')
+  $hl=$window.FindName('MajidHighlightL');$hr=$window.FindName('MajidHighlightR')
+  $mouth=$window.FindName('Mouth')
+  if(-not ($hair -and $scale -and $smoke -and $brows -and $hl -and $hr)){return}
+  $script:majidHairSway=$window.FindName('MajidHairSway')
+  foreach($name in @('AvatarHearts','AvatarWink','AvatarSparkle')){$window.FindName($name).Opacity=0}
+  $motion=[bool]$script:avatarMotion -and [Windows.SystemParameters]::ClientAreaAnimation
+  $script:majidMotionAllowed=$motion
+  $script:majidHairSway.Angle=0
+  $scale.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty,$null)
+  $hair.BeginAnimation([Windows.Media.RotateTransform]::AngleProperty,$null)
+  $smoke.BeginAnimation([Windows.UIElement]::OpacityProperty,$null)
+  $smoke.Opacity=1
+  $smoke.Visibility='Collapsed'
+  $pose=switch($state){
+    'working' { @(19,19,'#67E8F9',-7,1.08,'M103 123L130 128M172 128L199 123','M140 176Q150 173 160 176') }
+    'deploying' { @(21,21,'#67E8F9',7,1.10,'M103 123L130 128M172 128L199 123','M139 176Q150 182 161 176') }
+    'connecting' { @(30,30,'#7DD3FC',-11,1.02,'M103 122Q116 111 131 122M171 122Q185 111 199 122','M144 175Q150 169 156 175Q150 181 144 175Z') }
+    'pairing' { @(30,30,'#A5B4FC',10,1.05,'M103 122Q116 110 131 122M171 122Q185 110 199 122','M144 175Q150 169 156 175Q150 181 144 175Z') }
+    'approval_needed' { @(35,22,'#C4B5FD',12,.96,'M102 116Q117 108 131 119M171 122L199 117','M138 177L162 177') }
+    'warning' { @(29,29,'#FBBF24',-10,1.13,'M103 117L130 125M171 125L199 117','M141 179Q150 172 159 179') }
+    'error' { @(17,17,'#FB7185',14,1.17,'M102 114L130 128M171 128L199 114','M136 181Q150 167 164 181') }
+    'offline' { @(10,10,'#64748B',-15,.78,'M103 124L130 118M171 118L199 124','M138 179Q150 173 162 179') }
+    'unlinked' { @(10,10,'#64748B',-15,.78,'M103 124L130 118M171 118L199 124','M138 179Q150 173 162 179') }
+    'success' { @(37,37,'#86EFAC',5,1.09,'','M134 170Q150 193 166 170') }
+    'petted' { @(8,8,'#67E8F9',-5,1.08,'','M134 171Q150 191 166 171') }
+    default { @(34,34,'#43D9FF',0,1.0,'','M136 172Q150 187 164 172') }
   }
+  # Equipped expression still has a visible effect, but no floating emoji.
+  if($state -eq 'idle'){
+    if($script:majidExpression -eq [char]::ConvertFromUtf32(0x1F609)){$pose=@(34,7,'#43D9FF',-5,1.03,'','M136 172Q150 187 164 172')}
+    elseif($script:majidExpression -eq [char]::ConvertFromUtf32(0x1F60A)){$pose=@(12,12,'#43D9FF',0,1.05,'','M134 170Q150 191 166 170')}
+    elseif($script:majidExpression -eq [string][char]0x2728){$pose=@(37,37,'#B9F7FF',4,1.10,'','M134 170Q150 191 166 170')}
+  }
+  $left.Height=[double]$pose[0];$right.Height=[double]$pose[1]
+  [Windows.Controls.Canvas]::SetTop($left,145-[double]$pose[0]/2)
+  [Windows.Controls.Canvas]::SetTop($right,145-[double]$pose[1]/2)
+  $left.Fill=$pose[2];$right.Fill=$pose[2]
+  $hl.Visibility=if($pose[0] -ge 25){'Visible'}else{'Collapsed'}
+  $hr.Visibility=if($pose[1] -ge 25){'Visible'}else{'Collapsed'}
+  $mouth.Data=[Windows.Media.Geometry]::Parse($pose[6]);$mouth.Stroke=$pose[2]
+  $brows.Visibility=if($pose[5]){'Visible'}else{'Collapsed'}
+  if($pose[5]){$brows.Data=[Windows.Media.Geometry]::Parse($pose[5]);$brows.Stroke=$pose[2]}
+  $hair.Angle=[double]$pose[3];$scale.ScaleY=[double]$pose[4]
+  if($state -eq 'error' -and $motion){$smoke.Visibility='Visible'}
+  if(-not ($motion -and $animate)){return}
+  if($state -in @('success','petted','warning','error','connecting','pairing')){
+    $jump=[Windows.Media.Animation.DoubleAnimation]::new()
+    $jump.From=$scale.ScaleY;$jump.To=if($state -in @('warning','error')){1.28}else{1.23}
+    $jump.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(210))
+    $jump.AutoReverse=$true;$jump.RepeatBehavior=[Windows.Media.Animation.RepeatBehavior]::new([double]2)
+    $jump.FillBehavior=[Windows.Media.Animation.FillBehavior]::Stop
+    $scale.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty,$jump)
+  }
+  if($state -eq 'error'){
+    $puff=[Windows.Media.Animation.DoubleAnimation]::new()
+    $puff.From=.25;$puff.To=1.0;$puff.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(600))
+    $puff.AutoReverse=$true;$puff.RepeatBehavior=[Windows.Media.Animation.RepeatBehavior]::new([double]3)
+    $puff.FillBehavior=[Windows.Media.Animation.FillBehavior]::Stop
+    $smoke.BeginAnimation([Windows.UIElement]::OpacityProperty,$puff)
+  }
+}
+function Update-MajidMotion{
+  if(-not $window.IsVisible){return}
+  $allowed=[bool]$script:avatarMotion -and [Windows.SystemParameters]::ClientAreaAnimation
+  if($script:majidMotionAllowed -ne $allowed){Set-MajidVisual $script:state $false}
+  # Transfer original body bob / pat bounce into the hair, preserving gaze and blink.
+  $bob=[double]$Move.Y
+  $Move.Y=0;$Scale.ScaleX=1;$Scale.ScaleY=1
+  if($script:majidHairSway){
+    $script:majidHairSway.Angle=if($allowed){[Math]::Max(-9,[Math]::Min(9,-$bob*1.35))}else{0}
+  }
+}

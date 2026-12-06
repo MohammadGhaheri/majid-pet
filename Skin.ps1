@@ -15,7 +15,7 @@ function Validate-Script([string]$source){
   if(-not $fragment){throw 'AvatarCanvas missing'}
   $wrapper='<Viewbox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">'+$fragment.OuterXml+'</Viewbox>'
   $view=[Windows.Markup.XamlReader]::Parse($wrapper)
-  $required=@('AvatarCanvas','AvatarEyes','AvatarGaze','AvatarBlink','PupilL','PupilR','Mouth','AvatarScarf','AvatarHeadphones','AvatarCrown','AvatarGuardian','AvatarBow','PetAccessoryOverlay','AvatarWink','AvatarSparkle','PetEvolutionOverlay','AvatarHearts','Glow')
+  $required=@('AvatarCanvas','AvatarEyes','AvatarGaze','AvatarBlink','PupilL','PupilR','Mouth','AvatarScarf','AvatarHeadphones','AvatarCrown','AvatarGuardian','AvatarBow','PetAccessoryOverlay','AvatarWink','AvatarSparkle','PetEvolutionOverlay','AvatarHearts','Glow','MajidHairTilt','MajidHairScale','MajidHairSway','MajidSmoke','MajidBrows','MajidHighlightL','MajidHighlightR')
   foreach($name in $required){if(-not $view.FindName($name)){throw "Missing named visual: $name"}}
 }
 $original=[IO.File]::ReadAllText($PetPath)
@@ -45,7 +45,21 @@ $patched=$original.Substring(0,$start)+"`r`n"+$skin+"       "+$original.Substrin
 $stateStart=$patched.IndexOf('function Set-State(')
 $hook=$patched.IndexOf('  Set-Mouth $(', $stateStart)
 if($stateStart -lt 0 -or $hook -lt $stateStart){throw 'Unsupported Ragna visual-state hook'}
-$patched=$patched.Insert($hook,$state)
+# Insert original functions outside the native state handler; visual callbacks only.
+$patched=$patched.Insert($stateStart,$state+"\n".Replace('\n',"`n"))
+$stateStart=$patched.IndexOf('function Set-State(')
+$hook=$patched.IndexOf('  Set-Mouth $(', $stateStart)
+$lineEnd=$patched.IndexOf("`n",$hook)
+if($lineEnd -lt $hook){throw 'State hook newline missing'}
+$patched=$patched.Insert($lineEnd+1,'  Set-MajidVisual $state' + "`r`n")
+$appearance=$patched.IndexOf("  `$window.FindName('AvatarSparkle').Visibility=")
+if($appearance -lt 0){throw 'Unsupported expression hook'}
+$lineEnd=$patched.IndexOf("`n",$appearance)
+$patched=$patched.Insert($lineEnd+1,'  $script:majidExpression=$expression; Set-MajidVisual $script:state $false' + "`r`n")
+$motion=$patched.IndexOf("  Update-AvatarMotion")
+if($motion -lt 0){throw 'Unsupported motion hook'}
+$lineEnd=$patched.IndexOf("`n",$motion)
+$patched=$patched.Insert($lineEnd+1,'  Update-MajidMotion' + "`r`n")
 Validate-Script $patched
 if($Mode -eq 'Check'){Write-Output 'PASS: PowerShell syntax, XAML and named visual contracts';return}
 New-Item -ItemType Directory -Force $backupDir|Out-Null
