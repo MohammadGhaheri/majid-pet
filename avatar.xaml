@@ -17,8 +17,8 @@
        <Ellipse Canvas.Left="135" Canvas.Top="18" Width="30" Height="30" Fill="{DynamicResource AvatarBodyBrush}" Stroke="#92E7FF" StrokeThickness="3"/>
        <Rectangle Canvas.Left="40" Canvas.Top="111" Width="42" Height="73" RadiusX="19" RadiusY="19" Fill="{StaticResource MajidShell}" Stroke="#71839A" StrokeThickness="2"/>
        <Rectangle Canvas.Left="218" Canvas.Top="111" Width="42" Height="73" RadiusX="19" RadiusY="19" Fill="{StaticResource MajidShell}" Stroke="#71839A" StrokeThickness="2"/>
-       <Rectangle Canvas.Left="45" Canvas.Top="124" Width="12" Height="47" RadiusX="6" RadiusY="6" Fill="{DynamicResource AvatarBodyBrush}"/>
-       <Rectangle Canvas.Left="243" Canvas.Top="124" Width="12" Height="47" RadiusX="6" RadiusY="6" Fill="{DynamicResource AvatarBodyBrush}"/>
+       <Rectangle x:Name="MajidEarL" Canvas.Left="45" Canvas.Top="124" Width="12" Height="47" RadiusX="6" RadiusY="6" Fill="{DynamicResource AvatarBodyBrush}"/>
+       <Rectangle x:Name="MajidEarR" Canvas.Left="243" Canvas.Top="124" Width="12" Height="47" RadiusX="6" RadiusY="6" Fill="{DynamicResource AvatarBodyBrush}"/>
        <Rectangle Canvas.Left="65" Canvas.Top="66" Width="170" Height="145" RadiusX="58" RadiusY="58" Fill="{StaticResource MajidShell}" Stroke="#788BA1" StrokeThickness="2"/>
        <Path Data="M88 111Q91 91 118 88H182Q211 90 215 113L220 159Q216 192 185 198H116Q84 194 80 165Z" Fill="{StaticResource MajidScreen}" Stroke="#7A9FB8" StrokeThickness="3"/>
        <Path Data="M96 113Q105 99 129 99H173" Stroke="#B9F0FF" Opacity=".3" StrokeThickness="3" StrokeStartLineCap="Round"/>

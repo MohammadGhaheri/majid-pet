@@ -23,7 +23,7 @@ namespace MajidPet {
   static readonly string Home=Path.Combine(Local,"MajidPet","Companion");
   static readonly string Ragna=Path.Combine(Local,"Ragna");
   static readonly JavaScriptSerializer Json=new JavaScriptSerializer();
-  Window win; FrameworkElement avatar; TextBlock label;
+  Window win; FrameworkElement avatar; TextBlock label; Border status;
   Forms.NotifyIcon tray; DispatcherTimer timer,motion;
   DateTime nextSettings=DateTime.MinValue,nextAgent=DateTime.MinValue,patUntil=DateTime.MinValue,nextBlink=DateTime.MinValue,blinkUntil=DateTime.MinValue;
   string pose="",agentEvent="idle";
@@ -40,7 +40,7 @@ namespace MajidPet {
    var doc=new System.Xml.XmlDocument(); doc.LoadXml(x); using(var reader=new System.Xml.XmlNodeReader(doc)){return (FrameworkElement)XamlReader.Load(reader);}
   }
   [STAThread] public static void Main(string[] args){
-   if(args.Contains("--selftest")){try{var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair");}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
+   if(args.Contains("--selftest")){try{var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    bool created;using(var mutex=new Mutex(true,"Local\\MajidPet.IndependentCompanion",out created)){
     if(!created)return;
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
@@ -51,12 +51,12 @@ namespace MajidPet {
    Directory.CreateDirectory(Home);
    avatar=MakeAvatar();
    var stack=new Grid();
-   stack.RowDefinitions.Add(new RowDefinition{Height=new GridLength(1,GridUnitType.Star)});
-   stack.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
+   stack.RowDefinitions.Add(new RowDefinition{Height=new GridLength(132)});
+   stack.RowDefinitions.Add(new RowDefinition{Height=new GridLength(22)});
    var art=new Viewbox{Child=avatar,Stretch=Stretch.Uniform,Cursor=Cursors.Hand};
    stack.Children.Add(art);
    label=new TextBlock{Text="Starting",FontSize=11,Foreground=Brush("#334155"),Margin=new Thickness(9,3,9,3),TextAlignment=TextAlignment.Center};
-   var status=new Border{Child=label,Background=Brush("#F8FAFC"),BorderBrush=Brush("#CBD5E1"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),HorizontalAlignment=HorizontalAlignment.Center,Cursor=Cursors.Hand};
+   status=new Border{Child=label,Background=Brush("#F8FAFC"),BorderBrush=Brush("#CBD5E1"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),HorizontalAlignment=HorizontalAlignment.Center,Cursor=Cursors.Hand};
    Grid.SetRow(status,1);stack.Children.Add(status);
    win=new Window{Title="Majid Companion",Width=132,Height=154,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,Background=Brush("#00FFFFFF"),ShowInTaskbar=false,Topmost=true,ShowActivated=false,Content=stack};
    var work=SystemParameters.WorkArea;win.Left=work.Right-300;win.Top=work.Bottom-170;
@@ -163,10 +163,31 @@ namespace MajidPet {
    if(DateTime.UtcNow<patUntil&&(state=="idle"||state=="success"))state="petted";
    if(state!=pose){pose=state;ApplyPose(state);}
    string text=state=="working"?"Working":state=="approval_needed"?"Approval needed":state=="deploying"?"Updating":state=="error"?"Error":state=="warning"?"Warning":state=="connecting"?"Connecting":state=="pairing"?"Pairing":state=="offline"?"Offline":state=="success"?"Done":state=="petted"?"Majid":agentKnown&&agentPresent?"Agent running":"Majid";
-   if(label.Text!=text)label.Text=text;
+   if(label.Text!=text)label.Text=text; status.Visibility=state=="idle"?Visibility.Collapsed:Visibility.Visible;
   }
   T Named<T>(string n) where T:class{return avatar.FindName(n) as T;}
+  // Match Ragna's current status-dot palette, not the general body accent.
+  static string EarColor(string state){
+   switch(state){
+    case "error":case "offline":case "unlinked":return "#EF4444";
+    case "warning":return "#F59E0B";
+    case "pairing":case "approval_needed":return "#8B5CF6";
+    case "success":return "#22C55E";
+    case "deploying":return "#00B8F4";
+    case "working":return "#1466FF";
+    case "connecting":return "#06B6D4";
+    case "petted":return "#EC4899";
+    default:return "#157B50";
+   }
+  }
+  static void ApplyEarColor(FrameworkElement a,string state){
+   var left=a.FindName("MajidEarL") as Rectangle;
+   var right=a.FindName("MajidEarR") as Rectangle;
+   if(left==null||right==null)throw new InvalidOperationException("Missing ear status lights");
+   left.Fill=right.Fill=Brush(EarColor(state));
+  }
   void ApplyPose(string state){
+   ApplyEarColor(avatar,state);
    var l=Named<Ellipse>("PupilL");var r=Named<Ellipse>("PupilR");
    var hl=Named<Ellipse>("MajidHighlightL");var hr=Named<Ellipse>("MajidHighlightR");
    var hair=Named<RotateTransform>("MajidHairTilt");var scale=Named<ScaleTransform>("MajidHairScale");
