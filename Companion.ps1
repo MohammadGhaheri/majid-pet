@@ -20,6 +20,9 @@ $refs=@('PresentationFramework.dll','PresentationCore.dll','WindowsBase.dll')|Fo
 & $csc /nologo /target:winexe /optimize+ "/out:$exe" @refs /r:System.Xaml.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll (Join-Path $PSScriptRoot 'Companion.cs')
 if($LASTEXITCODE -ne 0){throw 'Compilation failed'}
 Copy-Item (Join-Path $PSScriptRoot 'avatar.xaml') (Join-Path $root 'avatar.xaml') -Force
+foreach($lang in @('fa','en')){
+ Copy-Item (Join-Path $PSScriptRoot "personality.$lang.json") (Join-Path $root "personality.$lang.default.json") -Force
+}
 $p=Start-Process $exe -ArgumentList '--selftest' -Wait -PassThru
 if($p.ExitCode -ne 0){throw 'Avatar self-test failed'}
 'PASS build and XAML test'

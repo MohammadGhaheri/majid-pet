@@ -104,7 +104,7 @@ namespace MajidPet {
 
   [STAThread] public static void Main(string[] args){
    if(args.Length==3&&args[0]=="--gallery"){try{ExportGallery(args[1],args[2]);}catch(Exception ex){File.WriteAllText(Path.Combine(args[2],"gallery-error.txt"),ex.ToString());Environment.Exit(1);}return;}
-   if(args.Contains("--selftest")){try{var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
+   if(args.Contains("--selftest")){try{TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    bool created;using(var mutex=new Mutex(true,"Local\\MajidPet.IndependentCompanion",out created)){
     if(!created)return;
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
@@ -116,13 +116,13 @@ namespace MajidPet {
    avatar=MakeAvatar();
    var stack=new Grid();
    stack.RowDefinitions.Add(new RowDefinition{Height=new GridLength(132)});
-   stack.RowDefinitions.Add(new RowDefinition{Height=new GridLength(22)});
-   var art=new Viewbox{Child=avatar,Stretch=Stretch.Uniform,Cursor=Cursors.Hand};
+   stack.RowDefinitions.Add(new RowDefinition{Height=new GridLength(44)});
+   var art=new Viewbox{Child=avatar,Width=132,Height=132,HorizontalAlignment=HorizontalAlignment.Center,Stretch=Stretch.Uniform,Cursor=Cursors.Hand};
    stack.Children.Add(art);
-   label=new TextBlock{Text="Starting",FontSize=11,Foreground=Brush("#334155"),Margin=new Thickness(9,3,9,3),TextAlignment=TextAlignment.Center};
-   status=new Border{Child=label,Background=Brush("#F8FAFC"),BorderBrush=Brush("#CBD5E1"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),HorizontalAlignment=HorizontalAlignment.Center,Cursor=Cursors.Hand};
+   label=new TextBlock{Text="Starting",FontSize=11,Foreground=Brush("#334155"),Margin=new Thickness(9,3,9,3),TextAlignment=TextAlignment.Center,TextWrapping=TextWrapping.Wrap,MaxWidth=200,FontFamily=new FontFamily("Segoe UI")};
+   status=new Border{Child=label,Background=Brush("#F8FAFC"),BorderBrush=Brush("#CBD5E1"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Top,MaxWidth=218,Cursor=Cursors.Hand};
    Grid.SetRow(status,1);stack.Children.Add(status);
-   win=new Window{Title="Majid Companion",Width=132,Height=154,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,Background=Brush("#00FFFFFF"),ShowInTaskbar=false,Topmost=true,ShowActivated=false,Content=stack};
+   win=new Window{Title="Majid Companion",Width=224,Height=176,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,Background=Brush("#00FFFFFF"),ShowInTaskbar=false,Topmost=true,ShowActivated=false,Content=stack};
    var work=SystemParameters.WorkArea;win.Left=work.Right-300;win.Top=work.Bottom-170;
    var pos=ReadJson(Path.Combine(Home,"position.json"));
    double x,y;
@@ -133,10 +133,12 @@ namespace MajidPet {
    art.MouseMove+=(s,e)=>{if(art.IsMouseCaptured&&e.LeftButton==MouseButtonState.Pressed){Point q=e.GetPosition(art);if(Math.Abs(q.X-down.X)>5||Math.Abs(q.Y-down.Y)>5){dragging=true;art.ReleaseMouseCapture();try{win.DragMove();}catch{}SavePosition();}}};
    art.MouseLeftButtonUp+=(s,e)=>{if(art.IsMouseCaptured){art.ReleaseMouseCapture();if(!dragging){patUntil=DateTime.UtcNow.AddSeconds(2);RefreshPose();}}};
    status.MouseLeftButtonUp+=(s,e)=>OpenOfficial();
+   SelectLanguage(Value(ReadJson(Path.Combine(Home,"language.json")),"language","fa"),false);
    var menu=new ContextMenu();
    var open=new MenuItem{Header="Open Ragna controls"};open.Click+=(s,e)=>OpenOfficial();menu.Items.Add(open);
    var hide=new MenuItem{Header="Hide Majid to tray"};hide.Click+=(s,e)=>win.Hide();menu.Items.Add(hide);
    var exit=new MenuItem{Header="Exit Majid only"};exit.Click+=(s,e)=>Exit();menu.Items.Add(exit);
+   var langMenu=new MenuItem{Header="Personality / Language"}; foreach(string lang in new[]{"fa","en"}){string selected=lang;var item=new MenuItem{Header=lang=="fa"?"فارسی - داش مشتی":"English"};item.Click+=(a,b)=>{SelectLanguage(selected,true);RefreshPose();};langMenu.Items.Add(item);} var reload=new MenuItem{Header="Reload personality"};reload.Click+=(a,b)=>{SelectLanguage(language,false);RefreshPose();};langMenu.Items.Add(reload);menu.Items.Add(langMenu);
    stack.ContextMenu=menu;
    var trayMenu=new Forms.ContextMenuStrip();
    trayMenu.Items.Add("Show Majid",null,(s,e)=>{win.Show();});
@@ -154,7 +156,7 @@ namespace MajidPet {
   void SavePosition(){try{var p=new Dictionary<string,double>{{"x",win.Left},{"y",win.Top}};File.WriteAllText(Path.Combine(Home,"position.json"),Json.Serialize(p));}catch{}}
   void OpenOfficial(){
    try{using(var signal=EventWaitHandle.OpenExisting("Local\\RagnaPet.Show")){signal.Set();}}
-   catch{label.Text="Open Ragna from tray";}
+   catch{label.Text=language=="fa"?"رگنا رو از Tray باز کن داش":"Open Ragna from tray";status.Visibility=Visibility.Visible;phraseState=null;}
   }
   void Exit(){closing=true;timer.Stop();motion.Stop();tray.Visible=false;tray.Dispose();win.Close();Application.Current.Shutdown();}
   void Tick(){
@@ -220,14 +222,64 @@ namespace MajidPet {
     }
    }catch{}
   }
+  string language="fa",phraseState=null;
+  Dictionary<string,string[]> phrases=new Dictionary<string,string[]>();
+  static readonly Dictionary<string,string> Fallback=new Dictionary<string,string>{
+   {"idle",""},{"working","Working"},{"success","Done"},{"error","Error"},{"approval_needed","Approval needed"},{"warning","Warning"},{"offline","Offline"},{"connecting","Connecting"},{"deploying","Updating"},{"pairing","Pairing"},{"petted","Majid"}
+  };
+  static Dictionary<string,string[]> ReadPersonality(string path){
+   var result=new Dictionary<string,string[]>();
+   if(!File.Exists(path))return result;
+   var info=new FileInfo(path);
+   if(info.Length>65536)throw new InvalidDataException("Personality file is too large");
+   var parsed=Json.Deserialize<Dictionary<string,string[]>>(File.ReadAllText(path,System.Text.Encoding.UTF8));
+   if(parsed==null)return result;
+   foreach(var state in Fallback.Keys){
+    string[] entries;
+    if(state=="idle"||!parsed.TryGetValue(state,out entries)||entries==null)continue;
+    var valid=entries.Where(v=>!String.IsNullOrWhiteSpace(v)&&v.Length<=72&&!v.Any(ch=>Char.IsControl(ch))).Select(v=>v.Trim()).Distinct().Take(40).ToArray();
+    if(valid.Length>0)result[state]=valid;
+   }
+   return result;
+  }
+  static Dictionary<string,string[]> LoadPack(string lang){
+   var defaults=ReadPersonality(Path.Combine(Home,"personality."+lang+".default.json"));
+   try{
+    foreach(var item in ReadPersonality(Path.Combine(Home,"personality."+lang+".json")))defaults[item.Key]=item.Value;
+   }catch{} // Invalid overrides fall back to shipped phrases.
+   return defaults;
+  }
+  string ChoosePhrase(string state){
+   if(state=="idle")return "";
+   string[] choices;
+   if(phrases.TryGetValue(state,out choices)&&choices.Length>0)return choices[rng.Next(choices.Length)];
+   string fallback;return Fallback.TryGetValue(state,out fallback)?fallback:"Majid";
+  }
+  void SelectLanguage(string lang,bool persist){
+   if(lang!="fa"&&lang!="en")lang="fa";
+   language=lang;phrases=LoadPack(lang);phraseState=null;
+   if(label!=null)label.FlowDirection=lang=="fa"?FlowDirection.RightToLeft:FlowDirection.LeftToRight;
+   if(persist)try{File.WriteAllText(Path.Combine(Home,"language.json"),Json.Serialize(new Dictionary<string,string>{{"language",lang}}));}catch{}
+  }
+  static void TestPersonality(){
+   foreach(string lang in new[]{"fa","en"}){
+    var c=new Companion();c.SelectLanguage(lang,false);
+    foreach(string state in GalleryStates){
+     if(state=="idle"){if(c.ChoosePhrase(state)!="")throw new Exception("Idle must be silent");continue;}
+     string[] options;
+     if(!c.phrases.TryGetValue(state,out options)||options.Length==0)throw new Exception("Missing personality phrase: "+lang+"/"+state);
+     for(int i=0;i<20;i++)if(!options.Contains(c.ChoosePhrase(state)))throw new Exception("Invalid selected phrase");
+    }
+   }
+  }
+
   void RefreshPose(){
    string state=agentEvent;
    if(agentKnown&&!agentPresent)state="offline";
    else if(agentKnown&&agentPresent&&state=="idle"&&connectionKnown&&!connected)state="offline";
    if(DateTime.UtcNow<patUntil&&(state=="idle"||state=="success"))state="petted";
    if(state!=pose){pose=state;ApplyPose(state);}
-   string text=state=="working"?"Working":state=="approval_needed"?"Approval needed":state=="deploying"?"Updating":state=="error"?"Error":state=="warning"?"Warning":state=="connecting"?"Connecting":state=="pairing"?"Pairing":state=="offline"?"Offline":state=="success"?"Done":state=="petted"?"Majid":agentKnown&&agentPresent?"Agent running":"Majid";
-   if(label.Text!=text)label.Text=text; status.Visibility=state=="idle"?Visibility.Collapsed:Visibility.Visible;
+   if(phraseState!=state){phraseState=state;label.Text=ChoosePhrase(state);} status.Visibility=state=="idle"?Visibility.Collapsed:Visibility.Visible;
   }
   T Named<T>(string n) where T:class{return avatar.FindName(n) as T;}
   // Match Ragna's current status-dot palette, not the general body accent.

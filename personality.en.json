@@ -1,0 +1,44 @@
+{
+  "idle": [],
+  "working": [
+    "On it, boss!",
+    "Leave it to me.",
+    "I've got this."
+  ],
+  "success": [
+    "All sorted!",
+    "Done and dusted!",
+    "That's a wrap!"
+  ],
+  "error": [
+    "Well, that's a snag!",
+    "Something's off."
+  ],
+  "approval_needed": [
+    "Give me the green light!",
+    "Your call, boss."
+  ],
+  "warning": [
+    "Heads up, buddy!",
+    "Take a look at this."
+  ],
+  "offline": [
+    "No signal, boss!",
+    "Connection's down."
+  ],
+  "connecting": [
+    "Finding my signal...",
+    "Connecting, buddy."
+  ],
+  "deploying": [
+    "Getting a makeover!",
+    "Freshening up!"
+  ],
+  "pairing": [
+    "Let's get connected!"
+  ],
+  "petted": [
+    "Cheers, buddy!",
+    "You're a legend!"
+  ]
+}
