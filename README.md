@@ -71,6 +71,11 @@ When both companions appear on your desktop, open the official Ragna panel and c
 
 Majid observes local task events read-only. It does not duplicate Ragna's actual controls, process approvals, claim rewards, or stop the Agent. The official Ragna app remains responsible for authentication, permissions, updates, and task execution. Some states are inferred from recent local events rather than the live official UI.
 
+### Hard working (Majid)
+
+After eight seconds of continuously observed working state, Majid keeps his focused face and blue ear lights, picks up a small wrench in his right hand and walks in place. A smooth 1.35-second gait alternates the feet while the free arm swings. The wrench follows the original short arm without stretching it. It disappears when the state changes. Right-click **Hard work animation** to toggle the feature; the setting is saved locally. This is a separate Majid animation, independent of Ragna's reduced-motion preference. The Windows accessibility animation switch takes priority: when disabled, the wrench is shown without walking. Eskandar keeps his own laptop scene.
+
+![Hard working - native frames](docs/hardwork-preview.png)
 ### Idle dance
 
 Majid puts on a tilted, charcoal-gray shapo (fedora) and performs a silent, eight-second dance inspired by Iranian 6/8 rhythm after 45 seconds of continuous idle time, followed by a 90-second break before repeating. The original choreography uses eight bars at 120 dotted-quarter BPM, accented counts 1 and 4, smooth half-second keyframe transitions, held poses, gentle weight shifts, open-arm gestures and a short-arm greeting at the beginning and end. The smaller, lighter hat leaves more orange hair visible and appears only during the dance, floating in and out with 650 ms eased transitions. Both original short arms retain their geometry throughout; the greeting rotates the right arm without stretching it. A new task still interrupts the dance immediately. The original character choreography draws on descriptions of Baba Karam in [Ava Dance Academy](https://avaacademy.dance/baba-karam/) and [Uniifit](https://uniifit.ir/babakerem-dance-training/), rather than reproducing a specific performance. It immediately returns to its normal pose when the Agent leaves idle or the companion is hidden. Right-click Majid and toggle **Idle dance** to enable or disable it; the choice is saved locally. Choose **Dance now** to preview it while idle, provided dancing is enabled.
@@ -122,3 +127,8 @@ Earlier patch and preview scripts (`Skin.ps1`, `Preview.ps1`, `ReleaseLauncher.p
 No Ragna source code, tokens, private logs, configuration files or machine-specific data are redistributed. The artwork and generated gallery are original Majid project assets. Ragna's local event format may change with future releases, so compatibility is not guaranteed. Tested on the author's Windows machine with Ragna 2.0.0-alpha.49; a clean installation on a second machine has not yet been verified.
 
 Unofficial community project, not affiliated with Ragna.
+
+
+## License
+
+[MIT License](LICENSE), Copyright (c) 2026 Mohammad Ghaheri. The MIT license covers all original code, artwork, characters (Majid and Eskandar), dialogue packs, animations and documentation in this repository to the extent the copyright holder owns the relevant rights. Commercial use, modification, redistribution and marketplace integration are permitted under MIT, with retention of the copyright and license notice. The license does not grant rights to third-party Ragna software or trademarks, or independent likeness/personality rights. Those rights remain with their respective holders.

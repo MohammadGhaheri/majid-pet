@@ -132,9 +132,10 @@ namespace MajidPet {
   }
 
   [STAThread] public static void Main(string[] args){
+   if(!IsEskandar&&args.Length==2&&args[0]=="--hardwork-preview"){try{ExportHardWork(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"hardwork-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==2&&args[0]=="--dance-preview"){try{ExportDancePreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"dance-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==3&&args[0]=="--gallery"){try{ExportGallery(args[1],args[2]);}catch(Exception ex){File.WriteAllText(Path.Combine(args[2],"gallery-error.txt"),ex.ToString());Environment.Exit(1);}return;}
-   if(args.Contains("--selftest")){try{if(IsEskandar)TestEskandarScenes();else TestDance();TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
+   if(args.Contains("--selftest")){try{if(IsEskandar)TestEskandarScenes();else{TestDance();TestHardWork();}TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    bool created;using(var mutex=new Mutex(true,"Local\\"+CharacterName+"Pet.IndependentCompanion",out created)){
     if(!created)return;
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
@@ -172,6 +173,7 @@ namespace MajidPet {
    var langMenu=new MenuItem{Header="Personality / Language"}; foreach(string lang in (IsEskandar?new[]{"fa","az","en"}:new[]{"fa","en"})){string selected=lang;var item=new MenuItem{Header=lang=="az"?"\u0622\u0630\u0631\u06cc \u062a\u0628\u0631\u06cc\u0632\u06cc":lang=="fa"?(IsEskandar?"\u0641\u0627\u0631\u0633\u06cc \u062e\u0648\u062f\u0645\u0627\u0646\u06cc":"\u0641\u0627\u0631\u0633\u06cc - \u062f\u0627\u0634 \u0645\u0634\u062a\u06cc"):"English"};item.Click+=(a,b)=>{SelectLanguage(selected,true);RefreshPose();};langMenu.Items.Add(item);} var reload=new MenuItem{Header="Reload personality"};reload.Click+=(a,b)=>{SelectLanguage(language,false);RefreshPose();};langMenu.Items.Add(reload);menu.Items.Add(langMenu);
    var danceMenu=new MenuItem{Header=IsEskandar?"Idle relaxation":"Idle dance",IsCheckable=true,IsChecked=danceEnabled};danceMenu.Click+=(a,b)=>SetDanceEnabled(danceMenu.IsChecked);menu.Items.Add(danceMenu);
    var previewDance=new MenuItem{Header=IsEskandar?"Relax now":"Dance now"};previewDance.Click+=(a,b)=>{if(IsEskandar){if(danceEnabled&&pose=="idle"){nextDance=DateTime.UtcNow;UpdateEskandarRest();}}else if(CanDance())StartDance(DateTime.UtcNow);};menu.Items.Add(previewDance);
+   if(!IsEskandar){hardWorkEnabled=Value(ReadJson(Path.Combine(Home,"hardwork.json")),"enabled","True").Equals("True",StringComparison.OrdinalIgnoreCase);var hardMenu=new MenuItem{Header="Hard work animation",IsCheckable=true,IsChecked=hardWorkEnabled};hardMenu.Click+=(a,b)=>SetHardWorkEnabled(hardMenu.IsChecked);menu.Items.Add(hardMenu);}
    stack.ContextMenu=menu;
    var trayMenu=new Forms.ContextMenuStrip();
    trayMenu.Items.Add("Show "+CharacterName,null,(s,e)=>{win.Show();});
@@ -311,7 +313,7 @@ namespace MajidPet {
    if(agentKnown&&!agentPresent)state="offline";
    else if(agentKnown&&agentPresent&&state=="idle"&&connectionKnown&&!connected)state="offline";
    if(DateTime.UtcNow<patUntil&&(state=="idle"||state=="success"))state="petted";
-   if(state!=pose){StopDance();resting=sleeping=false;restStarted=DateTime.MaxValue;pose=state;ApplyPose(state);nextDance=state=="idle"?DateTime.UtcNow+FirstDance:DateTime.MaxValue;}
+   if(state!=pose){StopDance();StopHardWork();workSince=state=="working"?clock.Elapsed.TotalSeconds:double.PositiveInfinity;resting=sleeping=false;restStarted=DateTime.MaxValue;pose=state;ApplyPose(state);nextDance=state=="idle"?DateTime.UtcNow+FirstDance:DateTime.MaxValue;}
    if(!dancing){if(phraseState!=state){phraseState=state;label.Text=ChoosePhrase(state);} status.Visibility=state=="idle"?Visibility.Collapsed:Visibility.Visible;}
   }
   T Named<T>(string n) where T:class{return avatar.FindName(n) as T;}
@@ -539,8 +541,82 @@ namespace MajidPet {
    if(c.Named<RotateTransform>("MajidDanceBody").Angle!=0||c.Named<TranslateTransform>("MajidDanceBounce").Y!=0||c.Named<RotateTransform>("MajidDanceArmL").Angle!=0||c.Named<RotateTransform>("MajidDanceArmR").Angle!=0)throw new Exception("Dance reset failed"); if(c.Named<Canvas>("MajidShapo").Visibility!=Visibility.Collapsed||c.Named<RotateTransform>("MajidShapoTilt").Angle!=0||c.Named<TranslateTransform>("MajidDanceFootL").Y!=0||c.Named<TranslateTransform>("MajidDanceFootR").Y!=0)throw new Exception("Hat or foot reset failed");
   }
 
+  // Majid-only extended work animation; keep the original short arm geometry.
+  bool hardWorkEnabled=true,hardWorking=false;
+  double workSince=double.PositiveInfinity;
+  static bool LongWork(string state,double elapsed){return state=="working"&&elapsed>=8;}
+  void SetHardWorkEnabled(bool enabled){
+   hardWorkEnabled=enabled;
+   try{File.WriteAllText(Path.Combine(Home,"hardwork.json"),Json.Serialize(new Dictionary<string,bool>{{"enabled",enabled}}));}catch{}
+   if(!enabled)StopHardWork();
+  }
+  void HardWorkFrame(double t,bool animate){
+   var tool=Named<Canvas>("MajidWorkWrench");tool.Visibility=Visibility.Visible;tool.Opacity=animate?Ease(t/.4):1;
+   double env=animate?Ease(t/.4):1;
+   double phase=2*Math.PI*t/1.35;
+   double step=animate?Math.Sin(phase)*env:0;
+   double liftL=animate?Math.Pow(Math.Max(0,Math.Sin(phase)),2)*env:0;
+   double liftR=animate?Math.Pow(Math.Max(0,-Math.Sin(phase)),2)*env:0;
+   Named<RotateTransform>("MajidDanceBody").Angle=2.5*step;
+   var body=Named<TranslateTransform>("MajidDanceBounce");body.X=6*step;body.Y=-2*(liftL+liftR);
+   var l=Named<TranslateTransform>("MajidDanceFootL");l.X=-5*step;l.Y=-9*liftL;
+   var r=Named<TranslateTransform>("MajidDanceFootR");r.X=5*step;r.Y=-9*liftR;
+   Named<RotateTransform>("MajidDanceArmL").Angle=env*12*step;
+   double grip=-18*env+3*step;
+   Named<RotateTransform>("MajidDanceArmR").Angle=grip;
+   Named<RotateTransform>("MajidWrenchArm").Angle=grip;
+   Named<RotateTransform>("MajidHairSway").Angle=1.5*step;
+   Named<Canvas>("AvatarEyes").Visibility=Visibility.Visible;
+   Named<System.Windows.Shapes.Path>("AvatarBlink").Visibility=Visibility.Collapsed;
+  }
+  void StopHardWork(){
+   if(IsEskandar||!hardWorking)return;
+   hardWorking=false;ResetDanceTransforms();
+   Named<Canvas>("MajidWorkWrench").Visibility=Visibility.Collapsed;
+   Named<Canvas>("MajidWorkWrench").Opacity=0;
+   Named<RotateTransform>("MajidWrenchArm").Angle=0;
+  }
+  bool UpdateHardWork(){
+   if(IsEskandar)return false;
+   double elapsed=clock.Elapsed.TotalSeconds-workSince;
+   if(!hardWorkEnabled||!LongWork(pose,elapsed)||!win.IsVisible||win.IsMouseCaptureWithin){
+    StopHardWork();return false;
+   }
+   hardWorking=true;
+   HardWorkFrame(elapsed-8,SystemParameters.ClientAreaAnimation);
+   return true;
+  }
+  static void TestHardWork(){
+   if(LongWork("working",7.99)||!LongWork("working",8)||LongWork("idle",10)||LongWork("error",10))throw new Exception("Work threshold failed");
+   var c=new Companion();c.avatar=MakeAvatar();c.ApplyPose("working");
+   if(c.Named<Canvas>("MajidWorkWrench").Visibility!=Visibility.Collapsed)throw new Exception("Tool visible at rest");
+   c.hardWorking=true;
+   for(int i=0;i<240;i++){c.HardWorkFrame(i/60.0,true);if(c.Named<RotateTransform>("MajidWrenchArm").Angle!=c.Named<RotateTransform>("MajidDanceArmR").Angle)throw new Exception("Grip detached");}
+   c.HardWorkFrame(.34,true);if(c.Named<TranslateTransform>("MajidDanceFootL").Y>=0)throw new Exception("Foot does not step");
+   c.HardWorkFrame(1,false);if(c.Named<TranslateTransform>("MajidDanceFootL").Y!=0||c.Named<TranslateTransform>("MajidDanceFootR").Y!=0)throw new Exception("Reduced motion failed");
+   c.StopHardWork();
+   if(c.Named<Canvas>("MajidWorkWrench").Visibility!=Visibility.Collapsed||c.Named<RotateTransform>("MajidDanceArmR").Angle!=0)throw new Exception("Hard work cleanup failed");
+  }
+  static void ExportHardWork(string output){
+   var c=new Companion();c.avatar=MakeAvatar();c.ApplyPose("working");
+   var visual=new DrawingVisual();
+   using(var dc=visual.RenderOpen()){
+    dc.DrawRectangle(Brush("#F1F5F9"),null,new Rect(0,0,960,398));
+    DrawText(dc,"MAJID / HARD WORKING",24,16,16,"#C2410C",true);
+    DrawText(dc,"On the job",24,39,30,"#0F172A",true);
+    double[] frames={.34,.68,1.02};
+    for(int i=0;i<frames.Length;i++){
+     c.HardWorkFrame(frames[i],true);
+     c.avatar.Measure(new Size(300,300));c.avatar.Arrange(new Rect(0,0,300,300));c.avatar.UpdateLayout();
+     var im=new RenderTargetBitmap(600,600,192,192,PixelFormats.Pbgra32);im.Render(c.avatar);
+     double x=24+i*310;dc.DrawRoundedRectangle(Brush("#FFFFFF"),null,new Rect(x,90,292,290),16,16);
+     dc.DrawImage(im,new Rect(x+10,92,272,272));
+    }
+   }
+   var sheet=new RenderTargetBitmap(960,398,96,96,PixelFormats.Pbgra32);sheet.Render(visual);SavePng(sheet,output);
+  }
   void Animate(){
-   if(IsEskandar)UpdateEskandarRest();else UpdateDance(); if(!win.IsVisible||dancing)return;
+   if(IsEskandar)UpdateEskandarRest();else UpdateDance(); if(UpdateHardWork()||!win.IsVisible||dancing)return;
    var gaze=Named<TranslateTransform>("AvatarGaze");var sway=Named<RotateTransform>("MajidHairSway");
    var eyes=Named<Canvas>("AvatarEyes");var blink=Named<System.Windows.Shapes.Path>("AvatarBlink");
    if(resting){gaze.X=gaze.Y=sway.Angle=0;SetEskandarEyesClosed(sleeping);if(sleeping)Named<TranslateTransform>("EskandarDreamFloat").Y=reduced?0:Math.Sin(clock.Elapsed.TotalSeconds*1.1)*2.5;return;}
