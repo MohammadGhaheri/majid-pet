@@ -8,6 +8,35 @@ Majid is an independent Windows desktop companion inspired by Ragna Pet. It reac
 
 [Full expression gallery and individual transparent PNGs](docs/gallery/README.md)
 
+## Choose your companion: Majid or Eskandar
+
+Both characters share the WPF engine, but each installs as its own application with its own preferences, position, sign-in task and personality. Install either or both; they can run simultaneously beside the official Ragna Pet.
+
+| Majid | Eskandar |
+| --- | --- |
+| Orange-haired robot | Bald, expressive moustached cartoon character |
+| Persian Dash Mashti / English | Colloquial Persian / Tabrizi Azerbaijani (Persian script) / English |
+| Optional Baba Karam dance during idle | Optional lounging on a sofa in a T-shirt and shorts after 45 seconds of idle |
+| Hair and ear status lights | Moustache, eyebrows and shirt status lights; seated laptop scene when working |
+
+![Eskandar expression atlas](docs/eskandar/expressions.png)
+
+[Eskandar at work](docs/eskandar/working.png) · [Eskandar relaxing](docs/eskandar/rest.png)
+
+From the repository folder in Windows PowerShell, install whichever character you prefer:
+
+**Majid:**
+```powershell
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode Install -Character Majid
+```
+
+**Eskandar:**
+```powershell
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode Install -Character Eskandar
+```
+
+Run both commands to install both. To uninstall just one, use the same command with `-Mode Uninstall` and the corresponding `-Character` value. The default character is Majid for compatibility with existing instructions. Eskandar uses **Idle relaxation** and **Relax now** instead of dancing. Right-click **Personality / Language** to choose a language. The Azerbaijani dialogue pack is a first draft, open to native-speaker review. No character speaks on behalf of a real person.
+
 ## Install on Windows
 
 ### Requirements

@@ -96,8 +96,8 @@ namespace MajidPet {
       DrawText(dc,(i+1).ToString("00"),x+252,y+20,13,"#64748B");
      }else{
       DrawText(dc,"THE DETAILS",x+22,y+26,15,"#C2410C",true);
-      DrawText(dc,"Ears show status.",x+22,y+64,20,"#0F172A",true);
-      DrawText(dc,IsEskandar?"Moustache shows emotion.":"Hair shows emotion.",x+22,y+96,20,"#0F172A",true);
+      DrawText(dc,IsEskandar?"Shirt shows status.":"Ears show status.",x+22,y+64,20,"#0F172A",true);
+      DrawText(dc,IsEskandar?"Expressive moustache.":"Hair shows emotion.",x+22,y+96,20,"#0F172A",true);
       DrawText(dc,"Face reacts to events.",x+22,y+128,20,"#0F172A",true);
       DrawText(dc,"Idle has no status label.",x+22,y+180,15,"#475569");
       DrawText(dc,"Smoke is optional.",x+22,y+205,15,"#475569");
@@ -106,7 +106,7 @@ namespace MajidPet {
     }
    }
    var sheet=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);sheet.Render(visual);
-   SavePng(sheet,Path.Combine(output,"expressions.png"));
+   SavePng(sheet,Path.Combine(output,"expressions.png"));if(IsEskandar)SavePng(RenderAvatar(skin,"rest"),Path.Combine(output,"rest.png"));
   }
 
   static void ExportDancePreview(string output){
@@ -134,7 +134,7 @@ namespace MajidPet {
   [STAThread] public static void Main(string[] args){
    if(args.Length==2&&args[0]=="--dance-preview"){try{ExportDancePreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"dance-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==3&&args[0]=="--gallery"){try{ExportGallery(args[1],args[2]);}catch(Exception ex){File.WriteAllText(Path.Combine(args[2],"gallery-error.txt"),ex.ToString());Environment.Exit(1);}return;}
-   if(args.Contains("--selftest")){try{TestDance();TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
+   if(args.Contains("--selftest")){try{if(IsEskandar)TestEskandarScenes();else TestDance();TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    bool created;using(var mutex=new Mutex(true,"Local\\"+CharacterName+"Pet.IndependentCompanion",out created)){
     if(!created)return;
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
@@ -169,9 +169,9 @@ namespace MajidPet {
    var open=new MenuItem{Header="Open Ragna controls"};open.Click+=(s,e)=>OpenOfficial();menu.Items.Add(open);
    var hide=new MenuItem{Header="Hide "+CharacterName+" to tray"};hide.Click+=(s,e)=>win.Hide();menu.Items.Add(hide);
    var exit=new MenuItem{Header="Exit "+CharacterName+" only"};exit.Click+=(s,e)=>Exit();menu.Items.Add(exit);
-   var langMenu=new MenuItem{Header="Personality / Language"}; foreach(string lang in new[]{"fa","en"}){string selected=lang;var item=new MenuItem{Header=lang=="fa"?"فارسی - داش مشتی":"English"};item.Click+=(a,b)=>{SelectLanguage(selected,true);RefreshPose();};langMenu.Items.Add(item);} var reload=new MenuItem{Header="Reload personality"};reload.Click+=(a,b)=>{SelectLanguage(language,false);RefreshPose();};langMenu.Items.Add(reload);menu.Items.Add(langMenu);
-   var danceMenu=new MenuItem{Header="Idle dance",IsCheckable=true,IsChecked=danceEnabled};danceMenu.Click+=(a,b)=>SetDanceEnabled(danceMenu.IsChecked);menu.Items.Add(danceMenu);
-   var previewDance=new MenuItem{Header="Dance now"};previewDance.Click+=(a,b)=>{if(CanDance())StartDance(DateTime.UtcNow);};menu.Items.Add(previewDance);
+   var langMenu=new MenuItem{Header="Personality / Language"}; foreach(string lang in (IsEskandar?new[]{"fa","az","en"}:new[]{"fa","en"})){string selected=lang;var item=new MenuItem{Header=lang=="az"?"\u0622\u0630\u0631\u06cc \u062a\u0628\u0631\u06cc\u0632\u06cc":lang=="fa"?(IsEskandar?"\u0641\u0627\u0631\u0633\u06cc \u062e\u0648\u062f\u0645\u0627\u0646\u06cc":"\u0641\u0627\u0631\u0633\u06cc - \u062f\u0627\u0634 \u0645\u0634\u062a\u06cc"):"English"};item.Click+=(a,b)=>{SelectLanguage(selected,true);RefreshPose();};langMenu.Items.Add(item);} var reload=new MenuItem{Header="Reload personality"};reload.Click+=(a,b)=>{SelectLanguage(language,false);RefreshPose();};langMenu.Items.Add(reload);menu.Items.Add(langMenu);
+   var danceMenu=new MenuItem{Header=IsEskandar?"Idle relaxation":"Idle dance",IsCheckable=true,IsChecked=danceEnabled};danceMenu.Click+=(a,b)=>SetDanceEnabled(danceMenu.IsChecked);menu.Items.Add(danceMenu);
+   var previewDance=new MenuItem{Header=IsEskandar?"Relax now":"Dance now"};previewDance.Click+=(a,b)=>{if(IsEskandar){if(danceEnabled&&pose=="idle"){nextDance=DateTime.UtcNow;UpdateEskandarRest();}}else if(CanDance())StartDance(DateTime.UtcNow);};menu.Items.Add(previewDance);
    stack.ContextMenu=menu;
    var trayMenu=new Forms.ContextMenuStrip();
    trayMenu.Items.Add("Show "+CharacterName,null,(s,e)=>{win.Show();});
@@ -286,18 +286,18 @@ namespace MajidPet {
    if(state=="idle")return "";
    string[] choices;
    if(phrases.TryGetValue(state,out choices)&&choices.Length>0)return choices[rng.Next(choices.Length)];
-   string fallback;return Fallback.TryGetValue(state,out fallback)?fallback:"Majid";
+   string fallback;return Fallback.TryGetValue(state,out fallback)?fallback:CharacterName;
   }
   void SelectLanguage(string lang,bool persist){
-   if(lang!="fa"&&lang!="en")lang="fa";
+   if(lang!="fa"&&lang!="en"&&!(IsEskandar&&lang=="az"))lang="fa";
    language=lang;phrases=LoadPack(lang);phraseState=null;
-   if(label!=null)label.FlowDirection=lang=="fa"?FlowDirection.RightToLeft:FlowDirection.LeftToRight;
+   if(label!=null)label.FlowDirection=lang!="en"?FlowDirection.RightToLeft:FlowDirection.LeftToRight;
    if(persist)try{File.WriteAllText(Path.Combine(Home,"language.json"),Json.Serialize(new Dictionary<string,string>{{"language",lang}}));}catch{}
   }
   static void TestPersonality(){
-   foreach(string lang in new[]{"fa","en"}){
+   foreach(string lang in (IsEskandar?new[]{"fa","az","en"}:new[]{"fa","en"})){
     var c=new Companion();c.SelectLanguage(lang,false);
-    foreach(string state in GalleryStates.Concat(new[]{"dance"})){
+    foreach(string state in (IsEskandar?GalleryStates:GalleryStates.Concat(new[]{"dance"}))){
      if(state=="idle"){if(c.ChoosePhrase(state)!="")throw new Exception("Idle must be silent");continue;}
      string[] options;
      if(!c.phrases.TryGetValue(state,out options)||options.Length==0)throw new Exception("Missing personality phrase: "+lang+"/"+state);
@@ -311,7 +311,7 @@ namespace MajidPet {
    if(agentKnown&&!agentPresent)state="offline";
    else if(agentKnown&&agentPresent&&state=="idle"&&connectionKnown&&!connected)state="offline";
    if(DateTime.UtcNow<patUntil&&(state=="idle"||state=="success"))state="petted";
-   if(state!=pose){StopDance();pose=state;ApplyPose(state);nextDance=state=="idle"?DateTime.UtcNow+FirstDance:DateTime.MaxValue;}
+   if(state!=pose){StopDance();resting=false;pose=state;ApplyPose(state);nextDance=state=="idle"?DateTime.UtcNow+FirstDance:DateTime.MaxValue;}
    if(!dancing){if(phraseState!=state){phraseState=state;label.Text=ChoosePhrase(state);} status.Visibility=state=="idle"?Visibility.Collapsed:Visibility.Visible;}
   }
   T Named<T>(string n) where T:class{return avatar.FindName(n) as T;}
@@ -335,14 +335,53 @@ namespace MajidPet {
    if(left==null||right==null)throw new InvalidOperationException("Missing ear status lights");
    left.Fill=right.Fill=Brush(EarColor(state));
   }
+  // Eskandar rests instead of dancing. The same face rig is reused in all scenes.
+  bool resting=false;
+  void ApplyEskandarScene(string state){
+   if(!IsEskandar)return;
+   bool work=state=="working"||state=="deploying";
+   bool rest=state=="rest";
+   Named<Canvas>("EskandarStanding").Visibility=work||rest?Visibility.Collapsed:Visibility.Visible;
+   Named<Canvas>("EskandarWorkBack").Visibility=work?Visibility.Visible:Visibility.Collapsed;
+   Named<Canvas>("EskandarLaptop").Visibility=work?Visibility.Visible:Visibility.Collapsed;
+   Named<Canvas>("EskandarRestBack").Visibility=rest?Visibility.Visible:Visibility.Collapsed;
+   Named<Rectangle>("EskandarRestLight").Visibility=rest?Visibility.Visible:Visibility.Collapsed;
+   Named<Rectangle>("EskandarLaptopLight").Fill=Brush(EarColor(state));
+   var scale=Named<ScaleTransform>("EskandarHeadScale");
+   scale.ScaleX=scale.ScaleY=rest?.62:work?.82:1;
+   Named<RotateTransform>("EskandarHeadTilt").Angle=rest?25:0;
+   var move=Named<TranslateTransform>("EskandarHeadMove");
+   move.X=rest?60:0;move.Y=rest?43:work?20:0;
+  }
+  void UpdateEskandarRest(){
+   if(!IsEskandar)return;
+   var now=DateTime.UtcNow;
+   if(!danceEnabled||pose!="idle"||!win.IsVisible||win.IsMouseCaptureWithin){
+    if(resting){resting=false;ApplyPose(pose);}
+    nextDance=DateTime.MaxValue;return;
+   }
+   if(nextDance==DateTime.MaxValue)nextDance=now+FirstDance;
+   if(!resting&&now>=nextDance){resting=true;ApplyPose("rest");}
+  }
+  static void TestEskandarScenes(){
+   if(!IsEskandar)return;
+   var c=new Companion();c.avatar=MakeAvatar();c.reduced=true;
+   c.ApplyPose("working");
+   if(c.Named<Canvas>("EskandarLaptop").Visibility!=Visibility.Visible||c.Named<Canvas>("EskandarStanding").Visibility!=Visibility.Collapsed)throw new Exception("Work scene failed");
+   c.ApplyPose("rest");
+   if(c.Named<Canvas>("EskandarRestBack").Visibility!=Visibility.Visible||c.Named<Canvas>("EskandarLaptop").Visibility!=Visibility.Collapsed)throw new Exception("Rest scene failed");
+   c.ApplyPose("error");
+   if(c.Named<Canvas>("EskandarRestBack").Visibility!=Visibility.Collapsed||c.Named<Canvas>("EskandarStanding").Visibility!=Visibility.Visible)throw new Exception("Rest interrupt failed");
+  }
   void ApplyPose(string state){
-   ApplyEarColor(avatar,state);
+   ApplyEarColor(avatar,state);ApplyEskandarScene(state);
    var l=Named<Ellipse>("PupilL");var r=Named<Ellipse>("PupilR");
    var hl=Named<Ellipse>("MajidHighlightL");var hr=Named<Ellipse>("MajidHighlightR");
    var hair=Named<RotateTransform>("MajidHairTilt");var scale=Named<ScaleTransform>("MajidHairScale");
    var smoke=Named<Canvas>("MajidSmoke");var mouth=Named<System.Windows.Shapes.Path>("Mouth");var brows=Named<System.Windows.Shapes.Path>("MajidBrows");
    double h=34,rh=34,tilt=0,stretch=1;string color="#43D9FF",m="M136 172Q150 187 164 172",b="";
    switch(state){
+    case "rest":h=rh=10;tilt=-3;stretch=.98;break;
     case "working":h=rh=19;tilt=-7;stretch=1.08;b="M103 123L130 128M172 128L199 123";m="M140 176Q150 173 160 176";break;
     case "deploying":h=rh=21;tilt=7;stretch=1.10;b="M103 123L130 128M172 128L199 123";break;
     case "connecting":case "pairing":h=rh=30;tilt=-11;stretch=1.02;m="M144 175Q150 169 156 175Q150 181 144 175Z";break;
@@ -370,7 +409,7 @@ namespace MajidPet {
   bool danceEnabled=true,dancing=false;
   DateTime nextDance=DateTime.MaxValue,danceStart;
   static readonly TimeSpan FirstDance=TimeSpan.FromSeconds(45),DanceLength=TimeSpan.FromSeconds(8),DanceBreak=TimeSpan.FromSeconds(90);
-  bool CanDance(){return danceEnabled&&SystemParameters.ClientAreaAnimation&&pose=="idle"&&win!=null&&win.IsVisible&&!win.IsMouseCaptureWithin;}
+  bool CanDance(){return !IsEskandar&&danceEnabled&&SystemParameters.ClientAreaAnimation&&pose=="idle"&&win!=null&&win.IsVisible&&!win.IsMouseCaptureWithin;}
   void SetDanceEnabled(bool enabled){
    danceEnabled=enabled;
    try{File.WriteAllText(Path.Combine(Home,"dance.json"),Json.Serialize(new Dictionary<string,bool>{{"enabled",enabled}}));}catch{}
@@ -491,9 +530,10 @@ namespace MajidPet {
   }
 
   void Animate(){
-   UpdateDance(); if(!win.IsVisible||dancing)return;
+   if(IsEskandar)UpdateEskandarRest();else UpdateDance(); if(!win.IsVisible||dancing)return;
    var gaze=Named<TranslateTransform>("AvatarGaze");var sway=Named<RotateTransform>("MajidHairSway");
    var eyes=Named<Canvas>("AvatarEyes");var blink=Named<System.Windows.Shapes.Path>("AvatarBlink");
+   if(resting){gaze.X=gaze.Y=sway.Angle=0;eyes.Visibility=Visibility.Visible;blink.Visibility=Visibility.Collapsed;return;}
    if(reduced){gaze.X=gaze.Y=sway.Angle=0;eyes.Visibility=Visibility.Visible;blink.Visibility=Visibility.Collapsed;return;}
    var p=Forms.Cursor.Position;var a=win.PointToScreen(new Point(win.ActualWidth/2,win.ActualHeight/2));
    gaze.X=Math.Max(-6,Math.Min(6,(p.X-a.X)/100));gaze.Y=Math.Max(-4,Math.Min(4,(p.Y-a.Y)/100));

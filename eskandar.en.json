@@ -1,0 +1,40 @@
+{
+  "idle": [],
+  "working": [
+    "Let's rethink this.",
+    "I'm on it."
+  ],
+  "success": [
+    "Now that's sorted!",
+    "An idea that works!"
+  ],
+  "error": [
+    "Time for plan B!",
+    "What a puzzle!"
+  ],
+  "approval_needed": [
+    "Your call!",
+    "Green light?"
+  ],
+  "warning": [
+    "Something needs a look."
+  ],
+  "offline": [
+    "No signal, still thinking."
+  ],
+  "connecting": [
+    "Getting connected."
+  ],
+  "deploying": [
+    "Fresh version, fresh ideas."
+  ],
+  "pairing": [
+    "Let's connect."
+  ],
+  "petted": [
+    "Cheers, friend!"
+  ],
+  "dance": [
+    "Time for a little dance!"
+  ]
+}
