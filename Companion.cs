@@ -102,7 +102,30 @@ namespace MajidPet {
    SavePng(sheet,Path.Combine(output,"expressions.png"));
   }
 
+  static void ExportDancePreview(string output){
+   double[] times={.25,1.25,2.4,3.8,4.35,6.6};
+   var visual=new DrawingVisual();
+   using(var dc=visual.RenderOpen()){
+    dc.DrawRectangle(Brush("#F1F5F9"),null,new Rect(0,0,960,760));
+    DrawText(dc,"MAJID  /  SHAPO 6/8",26,20,16,"#C2410C",true);
+    DrawText(dc,"Six-eight groove",26,42,32,"#0F172A",true);
+    DrawText(dc,"Native animation frames   |   8 bars at 120 dotted-quarter BPM",28,88,15,"#475569");
+    for(int i=0;i<times.Length;i++){
+     var c=new Companion();c.avatar=MakeAvatar();c.ApplyPose("idle");
+     c.Named<Canvas>("MajidShapo").Visibility=Visibility.Visible;c.DanceFrame(times[i]);
+     c.avatar.Measure(new Size(300,300));c.avatar.Arrange(new Rect(0,0,300,300));c.avatar.UpdateLayout();
+     var im=new RenderTargetBitmap(600,600,192,192,PixelFormats.Pbgra32);im.Render(c.avatar);
+     double x=24+(i%3)*310,y=126+(i/3)*310;
+     dc.DrawRoundedRectangle(Brush("#FFFFFF"),new Pen(Brush("#DDE5EE"),1),new Rect(x,y,292,294),18,18);
+     dc.DrawImage(im,new Rect(x+15,y+2,262,262));
+     DrawText(dc,"t = "+times[i].ToString("0.00",System.Globalization.CultureInfo.InvariantCulture)+" s",x+18,y+264,15,"#334155",true);
+    }
+   }
+   var sheet=new RenderTargetBitmap(960,760,96,96,PixelFormats.Pbgra32);sheet.Render(visual);SavePng(sheet,output);
+  }
+
   [STAThread] public static void Main(string[] args){
+   if(args.Length==2&&args[0]=="--dance-preview"){try{ExportDancePreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"dance-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==3&&args[0]=="--gallery"){try{ExportGallery(args[1],args[2]);}catch(Exception ex){File.WriteAllText(Path.Combine(args[2],"gallery-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Contains("--selftest")){try{TestDance();TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    bool created;using(var mutex=new Mutex(true,"Local\\MajidPet.IndependentCompanion",out created)){
@@ -228,7 +251,7 @@ namespace MajidPet {
   string language="fa",phraseState=null;
   Dictionary<string,string[]> phrases=new Dictionary<string,string[]>();
   static readonly Dictionary<string,string> Fallback=new Dictionary<string,string>{
-   {"idle",""},{"working","Working"},{"success","Done"},{"error","Error"},{"approval_needed","Approval needed"},{"warning","Warning"},{"offline","Offline"},{"connecting","Connecting"},{"deploying","Updating"},{"pairing","Pairing"},{"petted","Majid"}
+   {"idle",""},{"working","Working"},{"success","Done"},{"error","Error"},{"approval_needed","Approval needed"},{"warning","Warning"},{"offline","Offline"},{"connecting","Connecting"},{"deploying","Updating"},{"pairing","Pairing"},{"petted","Majid"},{"dance","Let's dance, boss!"}
   };
   static Dictionary<string,string[]> ReadPersonality(string path){
    var result=new Dictionary<string,string[]>();
@@ -267,7 +290,7 @@ namespace MajidPet {
   static void TestPersonality(){
    foreach(string lang in new[]{"fa","en"}){
     var c=new Companion();c.SelectLanguage(lang,false);
-    foreach(string state in GalleryStates){
+    foreach(string state in GalleryStates.Concat(new[]{"dance"})){
      if(state=="idle"){if(c.ChoosePhrase(state)!="")throw new Exception("Idle must be silent");continue;}
      string[] options;
      if(!c.phrases.TryGetValue(state,out options)||options.Length==0)throw new Exception("Missing personality phrase: "+lang+"/"+state);
@@ -350,8 +373,17 @@ namespace MajidPet {
   void StartDance(DateTime now){
    if(!CanDance())return;
    dancing=true;danceStart=now;
-   label.Text=language=="fa"?"بزن بریم داش!":"Let's dance, boss!";
-   status.Visibility=Visibility.Visible;
+   Named<Canvas>("MajidShapo").Visibility=Visibility.Visible;
+   Named<Canvas>("AvatarEyes").Visibility=Visibility.Visible;
+   Named<System.Windows.Shapes.Path>("AvatarBlink").Visibility=Visibility.Collapsed;
+   label.Text=ChoosePhrase("dance");status.Visibility=Visibility.Visible;
+   DanceFrame(0);
+  }
+  // An original, silent 6/8-inspired routine: eight bars, two dotted-quarter
+  // beats per bar, three subdivisions per beat. Accent counts 1 and 4.
+  static double BeatAccent(double beat){
+   double f=beat-Math.Floor(beat);
+   return Math.Exp(-5.4*f)*Math.Sin(Math.PI*Math.Min(1,f*3));
   }
   void DanceFrame(double t){
    var body=Named<RotateTransform>("MajidDanceBody");
@@ -359,14 +391,38 @@ namespace MajidPet {
    var left=Named<RotateTransform>("MajidDanceArmL");
    var right=Named<RotateTransform>("MajidDanceArmR");
    var hair=Named<RotateTransform>("MajidHairSway");
-   // Alternating shoulder drops, bent-arm gestures, short bounce and hair follow-through.
-   double beat=t*Math.PI*2*1.35;
-   double env=Math.Min(1,Math.Max(0,Math.Min(t*4,(DanceLength.TotalSeconds-t)*4)));
-   body.Angle=env*(6*Math.Sin(beat)+2*Math.Sin(beat*.5));
-   bounce.X=env*7*Math.Sin(beat*.5);bounce.Y=-env*(2+5*Math.Abs(Math.Sin(beat)));
-   left.Angle=env*(-20+30*Math.Sin(beat+.35));
-   right.Angle=env*(20+30*Math.Sin(beat+Math.PI+.35));
-   hair.Angle=env*8*Math.Sin(beat-.55);
+   var hat=Named<RotateTransform>("MajidShapoTilt");
+   var hatLift=Named<TranslateTransform>("MajidShapoLift");
+   var footL=Named<TranslateTransform>("MajidDanceFootL");
+   var footR=Named<TranslateTransform>("MajidDanceFootR");
+   var gaze=Named<TranslateTransform>("AvatarGaze");
+   double beat=t*2.0;                    // dotted-quarter = 120 bpm
+   double bar=beat/2.0;                  // 6/8: 1-2-3 / 4-5-6
+   double swing=Math.Sin(Math.PI*beat);  // alternating weight transfers
+   double pulse=Math.Sin(Math.PI*beat*3);
+   double accent=BeatAccent(beat);
+   double env=Math.Min(1,Math.Max(0,Math.Min(t*5,(DanceLength.TotalSeconds-t)*5)));
+   double turn=Math.Sin(Math.PI*bar*.5);
+   // Phrases: shoulders, alternating open hands, a jaunty high-hand pose,
+   // then both elbows pulse before the final return to rest.
+   int section=Math.Min(3,(int)(bar/2));
+   double armL,armR;
+   switch(section){
+    case 0:armL=18+16*swing+7*pulse;armR=-18+16*swing-7*pulse;break;
+    case 1:armL=34+30*swing+8*pulse;armR=-34+30*swing-8*pulse;break;
+    case 2:armL=22+16*swing+9*pulse;armR=-65+14*swing+6*pulse;break;
+    default:armL=42+15*swing+12*pulse;armR=-42+15*swing-12*pulse;break;
+   }
+   body.Angle=env*(6.5*swing+1.6*turn);
+   bounce.X=env*9*swing;bounce.Y=-env*(2+8*accent+1.7*pulse);
+   left.Angle=env*armL;right.Angle=env*armR;
+   footL.X=-env*4*Math.Max(0,-swing);footR.X=env*4*Math.Max(0,swing);
+   footL.Y=-env*7*Math.Max(0,-swing)*(.5+.5*accent);
+   footR.Y=-env*7*Math.Max(0,swing)*(.5+.5*accent);
+   hair.Angle=env*3*Math.Sin(Math.PI*beat-.5);
+   hat.Angle=env*(-4.5*Math.Sin(Math.PI*beat-.7)+(section==2?7:0));
+   hatLift.Y=-env*3*accent;
+   gaze.X=env*4*swing;gaze.Y=0;
   }
   void ResetDanceTransforms(){
    Named<RotateTransform>("MajidDanceBody").Angle=0;
@@ -374,7 +430,13 @@ namespace MajidPet {
    Named<RotateTransform>("MajidDanceArmL").Angle=0;
    Named<RotateTransform>("MajidDanceArmR").Angle=0;
    Named<RotateTransform>("MajidHairSway").Angle=0;
+   Named<RotateTransform>("MajidShapoTilt").Angle=0;
+   foreach(string name in new[]{"MajidShapoLift","MajidDanceFootL","MajidDanceFootR","AvatarGaze"}){
+    var move=Named<TranslateTransform>(name);move.X=move.Y=0;
+   }
+   Named<Canvas>("MajidShapo").Visibility=Visibility.Collapsed;
   }
+
   void StopDance(){
    if(!dancing)return;
    dancing=false;ResetDanceTransforms();phraseState=null;
@@ -396,12 +458,12 @@ namespace MajidPet {
    else if(now>=nextDance)StartDance(now);
   }
   static void TestDance(){
-   var c=new Companion();c.avatar=MakeAvatar();
+   var c=new Companion();c.avatar=MakeAvatar(); if(c.Named<Canvas>("MajidShapo").Visibility!=Visibility.Collapsed)throw new Exception("Hat visible at rest"); c.Named<Canvas>("MajidShapo").Visibility=Visibility.Visible;
    for(int i=0;i<80;i++)c.DanceFrame(i*.1);
    c.DanceFrame(.7);
    if(Math.Abs(c.Named<RotateTransform>("MajidDanceArmL").Angle)<.01)throw new Exception("Dance arm did not move");
    c.ResetDanceTransforms();
-   if(c.Named<RotateTransform>("MajidDanceBody").Angle!=0||c.Named<TranslateTransform>("MajidDanceBounce").Y!=0||c.Named<RotateTransform>("MajidDanceArmL").Angle!=0||c.Named<RotateTransform>("MajidDanceArmR").Angle!=0)throw new Exception("Dance reset failed");
+   if(c.Named<RotateTransform>("MajidDanceBody").Angle!=0||c.Named<TranslateTransform>("MajidDanceBounce").Y!=0||c.Named<RotateTransform>("MajidDanceArmL").Angle!=0||c.Named<RotateTransform>("MajidDanceArmR").Angle!=0)throw new Exception("Dance reset failed"); if(c.Named<Canvas>("MajidShapo").Visibility!=Visibility.Collapsed||c.Named<RotateTransform>("MajidShapoTilt").Angle!=0||c.Named<TranslateTransform>("MajidDanceFootL").Y!=0||c.Named<TranslateTransform>("MajidDanceFootR").Y!=0)throw new Exception("Hat or foot reset failed");
   }
 
   void Animate(){

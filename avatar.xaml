@@ -6,9 +6,8 @@
         <LinearGradientBrush x:Key="MajidScreen" StartPoint="0,0" EndPoint=".8,1"><GradientStop Color="#354C68" Offset="0"/><GradientStop Color="#101B2D" Offset=".45"/><GradientStop Color="#050C19" Offset="1"/></LinearGradientBrush>
         <LinearGradientBrush x:Key="MajidHair" StartPoint=".2,0" EndPoint=".8,1"><GradientStop Color="#FFD176" Offset="0"/><GradientStop Color="#FF861C" Offset=".4"/><GradientStop Color="#C74308" Offset="1"/></LinearGradientBrush>
        </Canvas.Resources>
-       <Ellipse Canvas.Left="88" Canvas.Top="236" Width="47" Height="37" Fill="{StaticResource MajidShell}" Stroke="#64748B" StrokeThickness="2"/>
-       <Ellipse Canvas.Left="165" Canvas.Top="236" Width="47" Height="37" Fill="{StaticResource MajidShell}" Stroke="#64748B" StrokeThickness="2"/>
-       <Path Data="M93 261Q109 269 130 260M170 260Q191 269 207 261" Stroke="#42D8FF" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+       <Canvas Width="300" Height="300"><Canvas.RenderTransform><TranslateTransform x:Name="MajidDanceFootL"/></Canvas.RenderTransform><Ellipse Canvas.Left="88" Canvas.Top="236" Width="47" Height="37" Fill="{StaticResource MajidShell}" Stroke="#64748B" StrokeThickness="2"/><Path Data="M93 261Q109 269 130 260" Stroke="#42D8FF" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Canvas>
+       <Canvas Width="300" Height="300"><Canvas.RenderTransform><TranslateTransform x:Name="MajidDanceFootR"/></Canvas.RenderTransform><Ellipse Canvas.Left="165" Canvas.Top="236" Width="47" Height="37" Fill="{StaticResource MajidShell}" Stroke="#64748B" StrokeThickness="2"/><Path Data="M170 260Q191 269 207 261" Stroke="#42D8FF" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Canvas>
        <Path Data="M91 200Q53 195 53 226Q55 243 76 241L100 219" Fill="{StaticResource MajidShell}" Stroke="#788BA1" StrokeThickness="2"><Path.RenderTransform><RotateTransform x:Name="MajidDanceArmL" CenterX="96" CenterY="202"/></Path.RenderTransform></Path><Path Data="M209 200Q247 195 247 226Q245 243 224 241L200 219" Fill="{StaticResource MajidShell}" Stroke="#788BA1" StrokeThickness="2"><Path.RenderTransform><RotateTransform x:Name="MajidDanceArmR" CenterX="204" CenterY="202"/></Path.RenderTransform></Path>
        <Path Data="M102 191Q150 177 198 191L207 228Q203 251 150 253Q97 251 93 228Z" Fill="{StaticResource MajidShell}" Stroke="#6B7F96" StrokeThickness="2"/>
        <Rectangle Canvas.Left="126" Canvas.Top="207" Width="48" Height="34" RadiusX="12" RadiusY="12" Fill="#14283C" Stroke="{DynamicResource AvatarBodyBrush}" StrokeThickness="3"/>
@@ -36,4 +35,20 @@
         <Path Data="M72 106C52 83 62 57 84 54C71 38 82 22 107 34C99 13 119 9 137 30C154 12 182 6 214 12C203 22 196 30 193 37C218 26 244 28 253 38C230 47 222 60 223 73C246 69 254 85 231 106C221 83 204 79 183 84C151 92 126 78 106 88C90 93 80 99 72 106Z" Fill="{StaticResource MajidHair}" Stroke="#A53E09" StrokeThickness="2"/>
         <Path Data="M81 86C92 61 113 55 145 61C170 61 190 44 214 41M105 75C130 48 152 39 186 31M84 67Q91 49 111 47M153 77Q190 72 219 55" Stroke="#FFE2A4" StrokeThickness="4" StrokeStartLineCap="Round" Opacity=".65"/>
        </Canvas>
+       <Canvas x:Name="MajidShapo" Width="300" Height="300" Visibility="Collapsed" IsHitTestVisible="False">
+        <Canvas.RenderTransform><TransformGroup><RotateTransform x:Name="MajidShapoTilt" CenterX="150" CenterY="78"/><TranslateTransform x:Name="MajidShapoLift"/></TransformGroup></Canvas.RenderTransform>
+        <Canvas.Resources>
+         <LinearGradientBrush x:Key="ShapoFelt" StartPoint="0,0" EndPoint=".85,1"><GradientStop Color="#4B4C4F" Offset="0"/><GradientStop Color="#292A2D" Offset=".45"/><GradientStop Color="#141518" Offset="1"/></LinearGradientBrush>
+         <LinearGradientBrush x:Key="ShapoBrim" StartPoint="0,0" EndPoint=".6,1"><GradientStop Color="#424346" Offset="0"/><GradientStop Color="#1C1D20" Offset=".7"/><GradientStop Color="#121316" Offset="1"/></LinearGradientBrush>
+         <LinearGradientBrush x:Key="ShapoBand" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#41464D" Offset="0"/><GradientStop Color="#292D33" Offset="1"/></LinearGradientBrush>
+        </Canvas.Resources>
+        <Path Data="M36 79C40 59 85 51 149 52C214 52 260 65 265 80C270 96 217 112 151 113C85 114 33 97 36 79Z" Fill="{StaticResource ShapoBrim}" Stroke="#101114" StrokeThickness="2"/>
+        <Path Data="M38 85C69 105 120 109 155 108C212 108 249 97 263 84" Stroke="#56575B" StrokeThickness="1.7" StrokeStartLineCap="Round" Opacity=".7"/>
+        <Path Data="M77 80C79 65 83 39 96 24C107 9 132 10 151 14C170 18 189 14 207 18C224 23 228 49 231 78C226 91 196 98 151 97C112 97 83 90 77 80Z" Fill="{StaticResource ShapoFelt}" Stroke="#17181B" StrokeThickness="2"/>
+        <Path Data="M99 24C111 13 130 13 152 17C174 21 191 16 205 20C190 23 176 28 158 35C135 44 117 42 108 35Z" Fill="#191A1D" Stroke="#56575B" StrokeThickness="1.4"/>
+        <Path Data="M79 67C107 80 190 82 229 66L231 79C207 96 107 99 77 81Z" Fill="{StaticResource ShapoBand}" Stroke="#1A1D21" StrokeThickness="1.1"/>
+        <Path Data="M204 73L213 71L215 86L205 89Z" Fill="#4A4E54" Stroke="#202227" StrokeThickness="1"/>
+        <Path Data="M92 52C94 39 100 31 107 28" Stroke="#77777B" StrokeThickness="1.5" StrokeStartLineCap="Round" Opacity=".45"/>
+       </Canvas>
+
        <Canvas x:Name="MajidSmoke" Width="300" Height="300" Visibility="Collapsed" IsHitTestVisible="False"><Ellipse Canvas.Left="213" Canvas.Top="9" Width="25" Height="19" Fill="#94A3B8" Opacity=".6"/><Ellipse Canvas.Left="236" Canvas.Top="0" Width="37" Height="24" Fill="#94A3B8" Opacity=".44"/><Ellipse Canvas.Left="260" Canvas.Top="16" Width="28" Height="20" Fill="#CBD5E1" Opacity=".32"/></Canvas>
