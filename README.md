@@ -18,3 +18,6 @@ Unofficial customization, not affiliated with Ragna.
 Ragna alpha.49 verifies its installed Pet files against the official release manifest and automatically repairs modified files, so the patch is not a persistent installation. Do not disable or modify integrity checks. Keep the official runtime intact for normal use; the visual state tests can be run with Test-Visuals.ps1. A supported skin extension point is needed for durable native integration.
 
 The visual layer maps 12 native states to expressions, eye color, hair poses and movement. Hearts and floating expression symbols are replaced by facial and hair reactions. Existing cursor tracking and blinking are preserved.
+
+## Local copy preview
+Preview.ps1 -Mode Start builds a local copy of the installed Pet outside the repository, applies the skin and starts the preview instead of the original UI. The signed official installation, Agent process and official startup task remain unchanged. The preview does not emit an official runtime receipt. On an official restart request it closes and hands control to the stock Pet. Use Preview.ps1 -Mode Restore to return to the official Pet at any time. This is a temporary preview, not a permanent replacement. Local vendor files are never published.
