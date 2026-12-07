@@ -76,6 +76,11 @@ Majid observes local task events read-only. It does not duplicate Ragna's actual
 An optional cartoon pipe scene plays silently for 12 seconds after approximately two to three minutes of observed idle time, followed by a randomized 150-240 second interval. The pipe fades in and out, with more visible smoke puffs and a red-orange glowing ember. When Windows animations are disabled, the smoke and ember remain visible as a static illustration. It never overlaps the dance and is immediately removed on a state change. Right-click **Idle pipe break** to toggle it or **Pipe break now** to preview it while idle. The toggle is stored locally. This scene does not change Eskandar or the Ragna runtime.
 
 ![Idle pipe break](docs/pipe-preview.png)
+### Smooth state transitions (Majid)
+
+State changes use a short eased visual interpolation (140 ms for warning/error, 160 ms for success, 180 ms normally, 200 ms for idle). Eye sizes and positions, eye/ear colors, mouth and eyebrow paths, hair angle and scale, body transforms, accessory opacity and status text transition from the current displayed appearance. Interrupted transitions continue from the visible intermediate pose rather than jumping back to the previous state. The animation timer targets 16 ms during a transition and returns to 33 ms afterward. Agent state changes are not delayed. Windows accessibility animation settings take priority. The separate dance and pipe entrance/exit choreography is preserved; interrupted accessories fade out with the state transition. Eskandar remains unchanged.
+
+![Native intermediate state frames](docs/transition-preview.png)
 ### Hard working (Majid)
 
 After eight seconds of continuously observed working state, Majid keeps his focused face and blue ear lights, picks up a small wrench in his right hand and walks in place. A smooth 1.35-second gait alternates the feet while the free arm swings. The wrench follows the original short arm without stretching it. It disappears when the state changes. Right-click **Hard work animation** to toggle the feature; the setting is saved locally. This is a separate Majid animation, independent of Ragna's reduced-motion preference. The Windows accessibility animation switch takes priority: when disabled, the wrench is shown without walking. Eskandar keeps his own laptop scene.
