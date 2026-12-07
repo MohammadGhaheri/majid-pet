@@ -640,8 +640,14 @@ namespace MajidPet {
    var move=Named<TranslateTransform>("MajidPipeMove");move.X=0;move.Y=animate?8*(1-presence):0;
    var puff=Named<Canvas>("MajidPipePuffs");
    double phase=(t%4)/4;
-   puff.Opacity=animate?presence*.55*Math.Sin(Math.PI*phase):0;
-   Named<TranslateTransform>("MajidPipePuffRise").Y=animate?-22*phase:0;
+   // Maintain a visible plume even when reduced motion is requested.
+   // Slow drift and a continuous opacity envelope avoid flicker.
+   double breath=.5-.5*Math.Cos(2*Math.PI*phase);
+   puff.Opacity=animate?(.74+.26*breath):.85;
+   var rise=Named<TranslateTransform>("MajidPipePuffRise");
+   rise.X=animate?3*Math.Sin(2*Math.PI*phase):0;
+   rise.Y=animate?-9*breath:0;
+   Named<Ellipse>("MajidPipeEmber").Opacity=animate?(.72+.28*breath):.9;
    Named<RotateTransform>("MajidHairSway").Angle=animate?Math.Sin(t*1.1)*.8:0;
    Named<Canvas>("AvatarEyes").Visibility=Visibility.Visible;
    Named<System.Windows.Shapes.Path>("AvatarBlink").Visibility=Visibility.Collapsed;
@@ -673,8 +679,8 @@ namespace MajidPet {
    c.pipeActive=true;c.PipeFrame(.325,true);
    double opacity=c.Named<Canvas>("MajidPipe").Opacity;
    if(opacity<=0||opacity>=1)throw new Exception("Pipe entrance failed");
-   c.PipeFrame(2,true);if(c.Named<Canvas>("MajidPipePuffs").Opacity<=0)throw new Exception("Smoke animation failed");
-   c.PipeFrame(3,false);if(c.Named<Canvas>("MajidPipePuffs").Opacity!=0)throw new Exception("Accessibility failed");
+   c.PipeFrame(2,true);if(c.Named<Canvas>("MajidPipePuffs").Opacity<.95||c.Named<Ellipse>("MajidPipeEmber").Opacity<.95)throw new Exception("Smoke or ember visibility failed");
+   c.PipeFrame(3,false);if(c.Named<Canvas>("MajidPipePuffs").Opacity<.8||c.Named<TranslateTransform>("MajidPipePuffRise").Y!=0||c.Named<TranslateTransform>("MajidPipePuffRise").X!=0)throw new Exception("Static smoke accessibility failed");
    c.PipeFrame(12,true);if(c.Named<Canvas>("MajidPipe").Opacity>1e-8)throw new Exception("Pipe exit failed");
    c.StopPipe();if(c.Named<Canvas>("MajidPipe").Visibility!=Visibility.Collapsed||c.pipeActive)throw new Exception("Pipe cleanup failed");
   }

@@ -73,7 +73,7 @@ Majid observes local task events read-only. It does not duplicate Ragna's actual
 
 ### Idle pipe break (Majid)
 
-An optional cartoon pipe scene plays silently for 12 seconds after approximately two to three minutes of observed idle time, followed by a randomized 150-240 second interval. The pipe fades in and out, with small animated smoke puffs when Windows animations are enabled. It never overlaps the dance and is immediately removed on a state change. Right-click **Idle pipe break** to toggle it or **Pipe break now** to preview it while idle. The toggle is stored locally. This scene does not change Eskandar or the Ragna runtime.
+An optional cartoon pipe scene plays silently for 12 seconds after approximately two to three minutes of observed idle time, followed by a randomized 150-240 second interval. The pipe fades in and out, with more visible smoke puffs and a red-orange glowing ember. When Windows animations are disabled, the smoke and ember remain visible as a static illustration. It never overlaps the dance and is immediately removed on a state change. Right-click **Idle pipe break** to toggle it or **Pipe break now** to preview it while idle. The toggle is stored locally. This scene does not change Eskandar or the Ragna runtime.
 
 ![Idle pipe break](docs/pipe-preview.png)
 ### Hard working (Majid)

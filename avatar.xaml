@@ -59,11 +59,19 @@
  <Path Data="M219 175L251 175L248 190Q246 202 235 202Q222 201 220 189Z" Fill="#916047" Stroke="#523C32" StrokeThickness="2"/>
  <Ellipse Canvas.Left="218" Canvas.Top="170" Width="34" Height="12" Fill="#B98763" Stroke="#523C32" StrokeThickness="2"/>
  <Ellipse Canvas.Left="223" Canvas.Top="173" Width="24" Height="6" Fill="#4A3830"/>
+ <Ellipse x:Name="MajidPipeEmber" Canvas.Left="224" Canvas.Top="173.5" Width="22" Height="5" Opacity=".86">
+  <Ellipse.Fill><RadialGradientBrush GradientOrigin=".48,.45" Center=".5,.5" RadiusX=".63" RadiusY=".65"><GradientStop Color="#FFD175" Offset="0"/><GradientStop Color="#FF842C" Offset=".28"/><GradientStop Color="#D92D20" Offset=".65"/><GradientStop Color="#622A20" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+ </Ellipse>
+ <Ellipse Canvas.Left="228" Canvas.Top="174.5" Width="3" Height="1.8" Fill="#FDCB75" Opacity=".85"/>
+ <Ellipse Canvas.Left="238" Canvas.Top="175.1" Width="3.3" Height="1.6" Fill="#FF7043" Opacity=".85"/>
  <Path Data="M224 185Q226 193 232 194" Stroke="#D5A584" StrokeThickness="2.5" StrokeStartLineCap="Round"/>
- <Canvas x:Name="MajidPipePuffs" Width="300" Height="300" Opacity="0"><Canvas.RenderTransform><TranslateTransform x:Name="MajidPipePuffRise"/></Canvas.RenderTransform>
- <Ellipse Canvas.Left="230" Canvas.Top="155" Width="16" Height="10" Fill="#AEB8C2"/>
- <Ellipse Canvas.Left="237" Canvas.Top="139" Width="23" Height="14" Fill="#B9C3CD" Opacity=".75"/>
- <Ellipse Canvas.Left="226" Canvas.Top="117" Width="30" Height="17" Fill="#CAD2DA" Opacity=".6"/>
+ <Canvas x:Name="MajidPipePuffs" Width="300" Height="300" Opacity="0">
+  <Canvas.RenderTransform><TranslateTransform x:Name="MajidPipePuffRise"/></Canvas.RenderTransform>
+  <Path Data="M235 170C226 161 250 155 240 147C231 140 249 134 253 127" Stroke="#83919E" StrokeThickness="4" StrokeStartLineCap="Round" Opacity=".72"/>
+  <Ellipse Canvas.Left="235" Canvas.Top="140" Width="23" Height="12" Fill="#A9B4BE" Stroke="#85929F" StrokeThickness="1.2" Opacity=".92"/>
+  <Ellipse Canvas.Left="242" Canvas.Top="122" Width="30" Height="17" Fill="#B7C2CC" Stroke="#8996A4" StrokeThickness="1.2" Opacity=".87"/>
+  <Ellipse Canvas.Left="231" Canvas.Top="100" Width="37" Height="21" Fill="#C1CCD5" Stroke="#95A1AE" StrokeThickness="1.1" Opacity=".82"/>
+  <Ellipse Canvas.Left="244" Canvas.Top="77" Width="42" Height="24" Fill="#C8D1DA" Stroke="#A0ACB8" StrokeThickness="1" Opacity=".73"/>
  </Canvas>
 </Canvas>
        <Canvas x:Name="MajidSmoke" Width="300" Height="300" Visibility="Collapsed" IsHitTestVisible="False"><Ellipse Canvas.Left="213" Canvas.Top="9" Width="25" Height="19" Fill="#94A3B8" Opacity=".6"/><Ellipse Canvas.Left="236" Canvas.Top="0" Width="37" Height="24" Fill="#94A3B8" Opacity=".44"/><Ellipse Canvas.Left="260" Canvas.Top="16" Width="28" Height="20" Fill="#CBD5E1" Opacity=".32"/></Canvas>
