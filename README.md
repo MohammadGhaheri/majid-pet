@@ -17,7 +17,7 @@ Both characters share the WPF engine, but each installs as its own application w
 | Orange-haired robot | Bald, expressive moustached cartoon character |
 | Persian Dash Mashti / English | Colloquial Persian / Tabrizi Azerbaijani (Persian script) / English |
 | Optional Baba Karam dance during idle | Optional lounging on a sofa in a T-shirt and shorts after 45 seconds of idle; sleep with a dream cloud after another 90 seconds |
-| Hair and ear status lights | Moustache, eyebrows and shirt status lights; seated laptop scene when working |
+| Hair and ear status lights | Moustache, eyebrows, full garment status colors, beret and round glasses; seated laptop scene when working |
 
 ![Eskandar expression atlas](docs/eskandar/expressions.png)
 
@@ -37,6 +37,9 @@ powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode I
 
 Run both commands to install both. To uninstall just one, use the same command with `-Mode Uninstall` and the corresponding `-Character` value. The default character is Majid for compatibility with existing instructions. Eskandar uses **Idle relaxation** and **Relax now** instead of dancing. Right-click **Personality / Language** to choose a language. The Azerbaijani dialogue pack is a first draft, open to native-speaker review. No character speaks on behalf of a real person.
 
+### Eskandar wardrobe and accessories
+
+The entire garment reflects the current state: blue for idle, teal for work, cyan/blue for connecting/updating, purple for approval/pairing, green for success, orange for warnings, red for errors, muted red for offline and pink for petted. A cream T-shirt is worn while relaxing or dreaming. The black beret and round clear glasses appear during approval/pairing, clear glasses during laptop work, and dark round sunglasses on success. Accessories disappear in other states. All graphics remain local WPF vectors.
 ## Install on Windows
 
 ### Requirements

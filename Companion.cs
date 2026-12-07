@@ -85,7 +85,7 @@ namespace MajidPet {
     dc.DrawRectangle(Brush("#F1F5F9"),null,new Rect(0,0,width,height));
     DrawText(dc,CharacterName.ToUpperInvariant()+"  /  EXPRESSION ATLAS",32,24,16,"#C2410C",true);
     DrawText(dc,IsEskandar?"One character. Eleven moods.":"One robot. Eleven moods.",32,46,34,"#0F172A",true);
-    DrawText(dc,"Native WPF renders  |  Status lights follow the Ragna palette",34,96,16,"#475569");
+    DrawText(dc,IsEskandar?"Native WPF renders  |  Clothing color and accessories follow status":"Native WPF renders  |  Status lights follow the Ragna palette",34,96,16,"#475569");
     for(int i=0;i<12;i++){
      double x=32+(i%4)*308,y=140+(i/4)*320;
      dc.DrawRoundedRectangle(Brush("#FFFFFF"),new Pen(Brush("#DDE5EE"),1),new Rect(x,y,cardW,cardH),20,20);
@@ -138,7 +138,7 @@ namespace MajidPet {
    if(!IsEskandar&&args.Length==2&&args[0]=="--hardwork-preview"){try{ExportHardWork(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"hardwork-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==2&&args[0]=="--dance-preview"){try{ExportDancePreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"dance-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==3&&args[0]=="--gallery"){try{ExportGallery(args[1],args[2]);}catch(Exception ex){File.WriteAllText(Path.Combine(args[2],"gallery-error.txt"),ex.ToString());Environment.Exit(1);}return;}
-   if(args.Contains("--selftest")){try{if(IsEskandar)TestEskandarScenes();else{TestDance();TestHardWork();TestPipe();TestVisualTransitions();TestDragReaction();}TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
+   if(args.Contains("--selftest")){try{if(IsEskandar){TestEskandarScenes();TestEskandarWardrobe();}else{TestDance();TestHardWork();TestPipe();TestVisualTransitions();TestDragReaction();}TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    bool created;using(var mutex=new Mutex(true,"Local\\"+CharacterName+"Pet.IndependentCompanion",out created)){
     if(!created)return;
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
@@ -389,6 +389,63 @@ namespace MajidPet {
   }
   // Eskandar rests instead of dancing. The same face rig is reused in all scenes.
   bool resting=false,sleeping=false; DateTime restStarted=DateTime.MaxValue; static readonly TimeSpan SleepDelay=TimeSpan.FromSeconds(90);
+  // Eskandar communicates status through the entire garment; accessories
+  // are intentionally restricted to particular poses.
+  static string EskandarClothingColor(string state){
+   switch(state){
+    case "working":return "#0891B2";
+    case "deploying":return "#0284C7";
+    case "connecting":return "#06B6D4";
+    case "approval_needed":case "pairing":return "#7C3AED";
+    case "success":return "#22A447";
+    case "warning":return "#F58220";
+    case "error":return "#DC2626";
+    case "offline":case "unlinked":return "#A63C47";
+    case "petted":return "#DB498A";
+    case "rest":case "sleep":return "#F4F0E5";
+    default:return "#126CA9";
+   }
+  }
+  static Color MixClothing(Color a,Color b,double t){
+   return Color.FromRgb((byte)Math.Round(a.R+(b.R-a.R)*t),(byte)Math.Round(a.G+(b.G-a.G)*t),(byte)Math.Round(a.B+(b.B-a.B)*t));
+  }
+  void ApplyEskandarWardrobe(string state){
+   if(!IsEskandar)return;
+   Color main=(Color)ColorConverter.ConvertFromString(EskandarClothingColor(state));
+   var light=MixClothing(main,Colors.White,.30);
+   var dark=MixClothing(main,Colors.Black,.36);
+   var shaded=new LinearGradientBrush(light,dark,new Point(0,0),new Point(1,1));
+   shaded.GradientStops.Insert(1,new GradientStop(main,.46));shaded.Freeze();
+   var outline=new SolidColorBrush(dark);outline.Freeze();
+   foreach(string n in new[]{"EskandarShirtArmL","MajidRightArmShape","EskandarShirtBody","EskandarHomeShirt","EskandarWorkSleeves"}){
+    var part=Named<System.Windows.Shapes.Path>(n);part.Fill=shaded;part.Stroke=outline;
+   }
+   Named<Rectangle>("EskandarWorkShirt").Fill=shaded;
+   var collar=Named<System.Windows.Shapes.Path>("EskandarShirtCollar");collar.Fill=new SolidColorBrush(light);collar.Stroke=outline;
+   Named<System.Windows.Shapes.Path>("EskandarShirtSeam").Stroke=outline;
+   bool thinking=state=="approval_needed"||state=="pairing";
+   bool glasses=thinking||state=="working"||state=="deploying"||state=="success";
+   Named<Canvas>("EskandarBeret").Visibility=thinking?Visibility.Visible:Visibility.Collapsed;
+   Named<Canvas>("EskandarGlasses").Visibility=glasses?Visibility.Visible:Visibility.Collapsed;
+   Brush lenses=Brush(state=="success"?"#EE202329":"#185A7790");
+   Named<Ellipse>("EskandarLensL").Fill=lenses;Named<Ellipse>("EskandarLensR").Fill=lenses;
+  }
+  static void TestEskandarWardrobe(){
+   var c=new Companion();c.avatar=MakeAvatar();c.reduced=true;
+   foreach(string state in GalleryStates.Concat(new[]{"rest","sleep"})){
+    c.ApplyPose(state);
+    Color expected=(Color)ColorConverter.ConvertFromString(EskandarClothingColor(state));
+    foreach(string part in new[]{"EskandarShirtBody","EskandarShirtArmL","MajidRightArmShape","EskandarHomeShirt","EskandarWorkSleeves","EskandarWorkShirt"}){
+     var fill=c.Named<Shape>(part).Fill as LinearGradientBrush;
+     if(fill==null||fill.GradientStops[1].Color!=expected)throw new Exception("Wardrobe color failed: "+state+"/"+part);
+    }
+    bool hat=state=="approval_needed"||state=="pairing";
+    bool glasses=hat||state=="working"||state=="deploying"||state=="success";
+    if((c.Named<Canvas>("EskandarBeret").Visibility==Visibility.Visible)!=hat||(c.Named<Canvas>("EskandarGlasses").Visibility==Visibility.Visible)!=glasses)throw new Exception("Accessory state failed: "+state);
+    var lens=c.Named<Ellipse>("EskandarLensL").Fill as SolidColorBrush;
+    if(lens==null||lens.Color.A!=(state=="success"?238:24))throw new Exception("Lens tint failed: "+state);
+   }
+  }
   void ApplyEskandarScene(string state){
    if(!IsEskandar)return;
    bool work=state=="working"||state=="deploying";
@@ -435,7 +492,7 @@ namespace MajidPet {
    if(c.Named<Canvas>("EskandarRestBack").Visibility!=Visibility.Collapsed||c.Named<Canvas>("EskandarStanding").Visibility!=Visibility.Visible)throw new Exception("Rest interrupt failed");
   }
   void ApplyPose(string state){
-   ApplyEarColor(avatar,state);ApplyEskandarScene(state);
+   ApplyEarColor(avatar,state);ApplyEskandarScene(state);ApplyEskandarWardrobe(state);
    var l=Named<Ellipse>("PupilL");var r=Named<Ellipse>("PupilR");
    var hl=Named<Ellipse>("MajidHighlightL");var hr=Named<Ellipse>("MajidHighlightR");
    var hair=Named<RotateTransform>("MajidHairTilt");var scale=Named<ScaleTransform>("MajidHairScale");
