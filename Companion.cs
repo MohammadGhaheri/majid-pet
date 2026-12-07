@@ -132,10 +132,11 @@ namespace MajidPet {
   }
 
   [STAThread] public static void Main(string[] args){
+   if(!IsEskandar&&args.Length==2&&args[0]=="--pipe-preview"){try{ExportPipe(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"pipe-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(!IsEskandar&&args.Length==2&&args[0]=="--hardwork-preview"){try{ExportHardWork(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"hardwork-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==2&&args[0]=="--dance-preview"){try{ExportDancePreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"dance-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==3&&args[0]=="--gallery"){try{ExportGallery(args[1],args[2]);}catch(Exception ex){File.WriteAllText(Path.Combine(args[2],"gallery-error.txt"),ex.ToString());Environment.Exit(1);}return;}
-   if(args.Contains("--selftest")){try{if(IsEskandar)TestEskandarScenes();else{TestDance();TestHardWork();}TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
+   if(args.Contains("--selftest")){try{if(IsEskandar)TestEskandarScenes();else{TestDance();TestHardWork();TestPipe();}TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    bool created;using(var mutex=new Mutex(true,"Local\\"+CharacterName+"Pet.IndependentCompanion",out created)){
     if(!created)return;
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
@@ -174,6 +175,7 @@ namespace MajidPet {
    var danceMenu=new MenuItem{Header=IsEskandar?"Idle relaxation":"Idle dance",IsCheckable=true,IsChecked=danceEnabled};danceMenu.Click+=(a,b)=>SetDanceEnabled(danceMenu.IsChecked);menu.Items.Add(danceMenu);
    var previewDance=new MenuItem{Header=IsEskandar?"Relax now":"Dance now"};previewDance.Click+=(a,b)=>{if(IsEskandar){if(danceEnabled&&pose=="idle"){nextDance=DateTime.UtcNow;UpdateEskandarRest();}}else if(CanDance())StartDance(DateTime.UtcNow);};menu.Items.Add(previewDance);
    if(!IsEskandar){hardWorkEnabled=Value(ReadJson(Path.Combine(Home,"hardwork.json")),"enabled","True").Equals("True",StringComparison.OrdinalIgnoreCase);var hardMenu=new MenuItem{Header="Hard work animation",IsCheckable=true,IsChecked=hardWorkEnabled};hardMenu.Click+=(a,b)=>SetHardWorkEnabled(hardMenu.IsChecked);menu.Items.Add(hardMenu);}
+   if(!IsEskandar){pipeEnabled=Value(ReadJson(Path.Combine(Home,"pipe.json")),"enabled","True").Equals("True",StringComparison.OrdinalIgnoreCase);var pipeMenu=new MenuItem{Header="Idle pipe break",IsCheckable=true,IsChecked=pipeEnabled};pipeMenu.Click+=(a,b)=>SetPipeEnabled(pipeMenu.IsChecked);menu.Items.Add(pipeMenu);var pipeNow=new MenuItem{Header="Pipe break now"};pipeNow.Click+=(a,b)=>{if(pose=="idle"){StopDance();StartPipe();}};menu.Items.Add(pipeNow);}
    stack.ContextMenu=menu;
    var trayMenu=new Forms.ContextMenuStrip();
    trayMenu.Items.Add("Show "+CharacterName,null,(s,e)=>{win.Show();});
@@ -313,7 +315,7 @@ namespace MajidPet {
    if(agentKnown&&!agentPresent)state="offline";
    else if(agentKnown&&agentPresent&&state=="idle"&&connectionKnown&&!connected)state="offline";
    if(DateTime.UtcNow<patUntil&&(state=="idle"||state=="success"))state="petted";
-   if(state!=pose){StopDance();StopHardWork();workSince=state=="working"?clock.Elapsed.TotalSeconds:double.PositiveInfinity;resting=sleeping=false;restStarted=DateTime.MaxValue;pose=state;ApplyPose(state);nextDance=state=="idle"?DateTime.UtcNow+FirstDance:DateTime.MaxValue;}
+   if(state!=pose){StopDance();StopPipe();StopHardWork();workSince=state=="working"?clock.Elapsed.TotalSeconds:double.PositiveInfinity;resting=sleeping=false;restStarted=DateTime.MaxValue;pose=state;ApplyPose(state);nextDance=state=="idle"?DateTime.UtcNow+FirstDance:DateTime.MaxValue;}
    if(!dancing){if(phraseState!=state){phraseState=state;label.Text=ChoosePhrase(state);} status.Visibility=state=="idle"?Visibility.Collapsed:Visibility.Visible;}
   }
   T Named<T>(string n) where T:class{return avatar.FindName(n) as T;}
@@ -429,7 +431,7 @@ namespace MajidPet {
    nextDance=enabled&&pose=="idle"?DateTime.UtcNow+FirstDance:DateTime.MaxValue;
   }
   void StartDance(DateTime now){
-   if(!CanDance())return;
+   if(!CanDance())return;StopPipe();
    dancing=true;danceStart=now;
    Named<Canvas>("MajidShapo").Visibility=Visibility.Visible;
    Named<Canvas>("AvatarEyes").Visibility=Visibility.Visible;
@@ -615,8 +617,74 @@ namespace MajidPet {
    }
    var sheet=new RenderTargetBitmap(960,398,96,96,PixelFormats.Pbgra32);sheet.Render(visual);SavePng(sheet,output);
   }
+  // Optional silent cartoon pipe break, only for Majid and only while idle.
+  bool pipeEnabled=true,pipeActive=false;
+  double pipeStart,nextPipe=double.PositiveInfinity;
+  const double PipeDuration=12;
+  bool CanPipe(){return !IsEskandar&&pipeEnabled&&pose=="idle"&&!dancing&&win!=null&&win.IsVisible&&!win.IsMouseCaptureWithin;}
+  void SetPipeEnabled(bool enabled){
+   pipeEnabled=enabled;
+   try{File.WriteAllText(Path.Combine(Home,"pipe.json"),Json.Serialize(new Dictionary<string,bool>{{"enabled",enabled}}));}catch{}
+   if(!enabled)StopPipe();
+   nextPipe=enabled?clock.Elapsed.TotalSeconds+120:double.PositiveInfinity;
+  }
+  void StartPipe(){
+   if(!CanPipe())return;
+   pipeActive=true;pipeStart=clock.Elapsed.TotalSeconds;PipeFrame(0,SystemParameters.ClientAreaAnimation);
+   label.Text="";status.Visibility=Visibility.Collapsed;
+  }
+  void PipeFrame(double t,bool animate){
+   var pipe=Named<Canvas>("MajidPipe");
+   double presence=animate?Ease(t/.65)*Ease((PipeDuration-t)/.65):1;
+   pipe.Visibility=Visibility.Visible;pipe.Opacity=presence;
+   var move=Named<TranslateTransform>("MajidPipeMove");move.X=0;move.Y=animate?8*(1-presence):0;
+   var puff=Named<Canvas>("MajidPipePuffs");
+   double phase=(t%4)/4;
+   puff.Opacity=animate?presence*.55*Math.Sin(Math.PI*phase):0;
+   Named<TranslateTransform>("MajidPipePuffRise").Y=animate?-22*phase:0;
+   Named<RotateTransform>("MajidHairSway").Angle=animate?Math.Sin(t*1.1)*.8:0;
+   Named<Canvas>("AvatarEyes").Visibility=Visibility.Visible;
+   Named<System.Windows.Shapes.Path>("AvatarBlink").Visibility=Visibility.Collapsed;
+  }
+  void StopPipe(){
+   if(IsEskandar||!pipeActive)return;
+   pipeActive=false;
+   Named<Canvas>("MajidPipe").Visibility=Visibility.Collapsed;
+   Named<Canvas>("MajidPipe").Opacity=0;
+   Named<Canvas>("MajidPipePuffs").Opacity=0;
+   Named<RotateTransform>("MajidHairSway").Angle=0;
+   nextPipe=clock.Elapsed.TotalSeconds+150+rng.Next(0,91);
+  }
+  bool UpdatePipe(){
+   if(IsEskandar)return false;
+   double now=clock.Elapsed.TotalSeconds;
+   if(!CanPipe()){StopPipe();if(pose!="idle")nextPipe=double.PositiveInfinity;return false;}
+   if(pipeActive){
+    if(now-pipeStart>=PipeDuration){StopPipe();return false;}
+    PipeFrame(now-pipeStart,SystemParameters.ClientAreaAnimation);return true;
+   }
+   if(double.IsPositiveInfinity(nextPipe))nextPipe=now+120+rng.Next(0,61);
+   else if(now>=nextPipe){StartPipe();return pipeActive;}
+   return false;
+  }
+  static void TestPipe(){
+   var c=new Companion();c.avatar=MakeAvatar();
+   if(c.Named<Canvas>("MajidPipe").Visibility!=Visibility.Collapsed)throw new Exception("Pipe visible at rest");
+   c.pipeActive=true;c.PipeFrame(.325,true);
+   double opacity=c.Named<Canvas>("MajidPipe").Opacity;
+   if(opacity<=0||opacity>=1)throw new Exception("Pipe entrance failed");
+   c.PipeFrame(2,true);if(c.Named<Canvas>("MajidPipePuffs").Opacity<=0)throw new Exception("Smoke animation failed");
+   c.PipeFrame(3,false);if(c.Named<Canvas>("MajidPipePuffs").Opacity!=0)throw new Exception("Accessibility failed");
+   c.PipeFrame(12,true);if(c.Named<Canvas>("MajidPipe").Opacity>1e-8)throw new Exception("Pipe exit failed");
+   c.StopPipe();if(c.Named<Canvas>("MajidPipe").Visibility!=Visibility.Collapsed||c.pipeActive)throw new Exception("Pipe cleanup failed");
+  }
+  static void ExportPipe(string output){
+   var c=new Companion();c.avatar=MakeAvatar();c.ApplyPose("idle");c.PipeFrame(2,true);
+   c.avatar.Measure(new Size(300,300));c.avatar.Arrange(new Rect(0,0,300,300));c.avatar.UpdateLayout();
+   var im=new RenderTargetBitmap(600,600,192,192,PixelFormats.Pbgra32);im.Render(c.avatar);SavePng(im,output);
+  }
   void Animate(){
-   if(IsEskandar)UpdateEskandarRest();else UpdateDance(); if(UpdateHardWork()||!win.IsVisible||dancing)return;
+   if(IsEskandar)UpdateEskandarRest();else{if(UpdatePipe())return;UpdateDance();} if(UpdateHardWork()||!win.IsVisible||dancing)return;
    var gaze=Named<TranslateTransform>("AvatarGaze");var sway=Named<RotateTransform>("MajidHairSway");
    var eyes=Named<Canvas>("AvatarEyes");var blink=Named<System.Windows.Shapes.Path>("AvatarBlink");
    if(resting){gaze.X=gaze.Y=sway.Angle=0;SetEskandarEyesClosed(sleeping);if(sleeping)Named<TranslateTransform>("EskandarDreamFloat").Y=reduced?0:Math.Sin(clock.Elapsed.TotalSeconds*1.1)*2.5;return;}

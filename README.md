@@ -71,6 +71,11 @@ When both companions appear on your desktop, open the official Ragna panel and c
 
 Majid observes local task events read-only. It does not duplicate Ragna's actual controls, process approvals, claim rewards, or stop the Agent. The official Ragna app remains responsible for authentication, permissions, updates, and task execution. Some states are inferred from recent local events rather than the live official UI.
 
+### Idle pipe break (Majid)
+
+An optional cartoon pipe scene plays silently for 12 seconds after approximately two to three minutes of observed idle time, followed by a randomized 150-240 second interval. The pipe fades in and out, with small animated smoke puffs when Windows animations are enabled. It never overlaps the dance and is immediately removed on a state change. Right-click **Idle pipe break** to toggle it or **Pipe break now** to preview it while idle. The toggle is stored locally. This scene does not change Eskandar or the Ragna runtime.
+
+![Idle pipe break](docs/pipe-preview.png)
 ### Hard working (Majid)
 
 After eight seconds of continuously observed working state, Majid keeps his focused face and blue ear lights, picks up a small wrench in his right hand and walks in place. A smooth 1.35-second gait alternates the feet while the free arm swings. The wrench follows the original short arm without stretching it. It disappears when the state changes. Right-click **Hard work animation** to toggle the feature; the setting is saved locally. This is a separate Majid animation, independent of Ragna's reduced-motion preference. The Windows accessibility animation switch takes priority: when disabled, the wrench is shown without walking. Eskandar keeps his own laptop scene.
