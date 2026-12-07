@@ -5,13 +5,13 @@
 <LinearGradientBrush x:Key="Skin" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFE3C1" Offset="0"/><GradientStop Color="#EBA36F" Offset=".55"/><GradientStop Color="#AD5E36" Offset="1"/></LinearGradientBrush>
 <LinearGradientBrush x:Key="Shirt" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#38A5DC" Offset="0"/><GradientStop Color="#126CA9" Offset=".48"/><GradientStop Color="#083D69" Offset="1"/></LinearGradientBrush>
 <LinearGradientBrush x:Key="MajidShell" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFE0BB" Offset="0"/><GradientStop Color="#D68653" Offset="1"/></LinearGradientBrush>
-</Canvas.Resources><Canvas x:Name="EskandarWorkBack" Width="300" Height="300" Visibility="Collapsed">
+</Canvas.Resources><Canvas x:Name="EskandarWorkBack" Width="300" Height="300" Visibility="Collapsed"><Canvas.RenderTransform><TranslateTransform x:Name="EskandarChairMove"/></Canvas.RenderTransform>
 <Path Data="M83 183Q79 162 95 158H205Q221 160 219 184L211 258H89Z" Fill="#263C50" Stroke="#162C3C" StrokeThickness="3"/>
 <Rectangle x:Name="EskandarWorkShirt" Canvas.Left="105" Canvas.Top="174" Width="90" Height="78" RadiusX="22" RadiusY="22" Fill="#126CA9"/>
 <Path Data="M113 233Q93 232 78 250L62 266Q90 281 146 265L151 245ZM187 233Q207 232 222 250L238 266Q210 281 154 265L149 245Z" Fill="#414954" Stroke="#242A33" StrokeThickness="2"/>
 <Path Data="M62 266Q92 262 112 269Q113 279 81 280Q62 280 56 273ZM238 266Q208 262 188 269Q187 279 219 280Q238 280 244 273Z" Fill="#20262E"/>
 </Canvas>
-<Canvas x:Name="EskandarRestBack" Width="300" Height="300" Visibility="Collapsed">
+<Canvas x:Name="EskandarRestBack" Width="300" Height="300" Visibility="Collapsed"><Canvas.RenderTransform><TranslateTransform x:Name="EskandarSofaMove"/></Canvas.RenderTransform>
 <Rectangle Canvas.Left="24" Canvas.Top="145" Width="252" Height="116" RadiusX="24" RadiusY="24" Fill="#607F89" Stroke="#37535F" StrokeThickness="3"/>
 <Rectangle Canvas.Left="32" Canvas.Top="157" Width="236" Height="87" RadiusX="18" RadiusY="18" Fill="#A6BAC0"/>
 <Rectangle Canvas.Left="186" Canvas.Top="168" Width="65" Height="47" RadiusX="15" RadiusY="15" Fill="#E5C57C"/>
@@ -23,12 +23,12 @@
 <Rectangle Canvas.Left="24" Canvas.Top="249" Width="252" Height="24" RadiusX="11" RadiusY="11" Fill="#526D77" Stroke="#37535F" StrokeThickness="2"/>
 <Rectangle Canvas.Left="40" Canvas.Top="273" Width="15" Height="8" Fill="#334155"/><Rectangle Canvas.Left="245" Canvas.Top="273" Width="15" Height="8" Fill="#334155"/>
 </Canvas>
-<Canvas x:Name="EskandarStanding" Width="300" Height="300">
+<Canvas x:Name="EskandarStanding" Width="300" Height="300"><Canvas.RenderTransform><TransformGroup><ScaleTransform x:Name="EskandarBodyScale" CenterX="150" CenterY="260"/><RotateTransform x:Name="EskandarBodyTilt" CenterX="150" CenterY="230"/><TranslateTransform x:Name="EskandarBodyMove"/></TransformGroup></Canvas.RenderTransform>
 <Canvas Width="300" Height="300"><Canvas.RenderTransform><TranslateTransform x:Name="MajidDanceFootL"/></Canvas.RenderTransform><Path Data="M111 238L149 238L142 269L108 269Z" Fill="#414954" Stroke="#242A33" StrokeThickness="2"/><Path Data="M107 265Q123 271 142 265L143 276Q117 282 92 276Q90 270 107 265Z" Fill="#1F2630" Stroke="#10161D" StrokeThickness="2"/></Canvas>
 <Canvas Width="300" Height="300"><Canvas.RenderTransform><TranslateTransform x:Name="MajidDanceFootR"/></Canvas.RenderTransform><Path Data="M151 238L189 238L192 269L158 269Z" Fill="#414954" Stroke="#242A33" StrokeThickness="2"/><Path Data="M158 265Q178 271 192 265Q210 270 208 276Q183 282 157 276Z" Fill="#1F2630" Stroke="#10161D" StrokeThickness="2"/></Canvas>
 <Path x:Name="EskandarShirtArmL" Data="M104 190Q83 190 77 207L66 226Q64 235 74 239Q86 243 92 230L113 212Z" Fill="{StaticResource Shirt}" Stroke="#174E74" StrokeThickness="2"><Path.RenderTransform><TransformGroup><RotateTransform x:Name="MajidDanceArmL" CenterX="103" CenterY="193"/><TranslateTransform x:Name="MajidShoulderL"/></TransformGroup></Path.RenderTransform></Path>
 <Path x:Name="MajidRightArmShape" Data="M196 190Q217 190 223 207L234 226Q236 235 226 239Q214 243 208 230L187 212Z" Fill="{StaticResource Shirt}" Stroke="#174E74" StrokeThickness="2"><Path.RenderTransform><TransformGroup><RotateTransform x:Name="MajidDanceArmR" CenterX="197" CenterY="193"/><TranslateTransform x:Name="MajidShoulderR"/></TransformGroup></Path.RenderTransform></Path>
-<Path x:Name="EskandarShirtBody" Data="M117 185Q150 177 183 185Q202 191 201 213L190 246Q150 255 110 246L99 213Q98 191 117 185Z" Fill="{StaticResource Shirt}" Stroke="#174E74" StrokeThickness="2"/>
+<Path x:Name="EskandarWaveHand" Visibility="Collapsed" Data="M226 230Q222 224 225 220Q228 218 231 224L234 212Q236 207 239 211L240 221L244 213Q247 211 248 216L246 226Q253 221 254 225Q252 237 242 240Q232 243 226 230Z" Fill="{StaticResource Skin}" Stroke="#AD5E36" StrokeThickness="1.8" StrokeLineJoin="Round"><Path.RenderTransform><RotateTransform x:Name="EskandarWaveHandTilt" CenterX="197" CenterY="193"/></Path.RenderTransform></Path><Path x:Name="EskandarShirtBody" Data="M117 185Q150 177 183 185Q202 191 201 213L190 246Q150 255 110 246L99 213Q98 191 117 185Z" Fill="{StaticResource Shirt}" Stroke="#174E74" StrokeThickness="2"/>
 <Path Data="M133 182L150 207L167 182Z" Fill="{StaticResource Skin}" Stroke="#B97049" StrokeThickness="1.5"/>
 <Path x:Name="EskandarShirtCollar" Data="M121 186L150 207L135 216L114 191ZM179 186L150 207L165 216L186 191Z" Fill="#2887BF" Stroke="#0D527E" StrokeThickness="1.6"/>
 <Path x:Name="EskandarShirtSeam" Data="M150 208V246" Stroke="#08466E" StrokeThickness="2"/>
@@ -52,19 +52,19 @@
 <Path Data="M150 166C141 156 132 153 119 156Q106 160 99 173L96 188Q107 180 117 181Q136 184 150 173Q164 184 183 181Q193 180 204 188L201 173Q194 160 181 156C168 153 159 156 150 166Z" Fill="#201714" Stroke="#150F0D" StrokeThickness="1.7"/>
 <Path Data="M103 178Q117 160 130 162L145 168M155 168L170 162Q183 160 197 178" Stroke="#765445" StrokeThickness="2" StrokeStartLineCap="Round" Opacity=".65"/>
 </Canvas>
-<Canvas x:Name="EskandarBeret" Width="300" Height="300" Visibility="Collapsed" IsHitTestVisible="False">
+<Canvas x:Name="EskandarBeret" Width="300" Height="300" Visibility="Collapsed" IsHitTestVisible="False"><Canvas.RenderTransform><TranslateTransform x:Name="EskandarBeretMove"/></Canvas.RenderTransform>
 <Canvas.Resources><LinearGradientBrush x:Key="BeretWool" StartPoint="0,0" EndPoint=".8,1"><GradientStop Color="#45464A" Offset="0"/><GradientStop Color="#25262A" Offset=".45"/><GradientStop Color="#111215" Offset="1"/></LinearGradientBrush></Canvas.Resources>
 <Path Data="M76 58C62 48 69 29 90 18C121 2 170 1 199 13C226 24 239 43 235 62Q230 73 210 68Q182 58 148 61Q107 64 79 70Z" Fill="{StaticResource BeretWool}" Stroke="#121316" StrokeThickness="2"/>
 <Path Data="M77 58Q135 45 212 63L228 67Q227 76 213 77Q150 62 81 72Z" Fill="#151619" Stroke="#101114" StrokeThickness="1.5"/>
 <Path Data="M146 12L152 4Q155 1 160 4L158 13" Stroke="#28292C" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
 <Path Data="M88 35Q115 12 158 15Q193 17 216 36" Stroke="#77777A" StrokeThickness="2" StrokeStartLineCap="Round" Opacity=".45"/>
 </Canvas>
-<Canvas x:Name="EskandarGlasses" Width="300" Height="300" Visibility="Collapsed" IsHitTestVisible="False">
+<Canvas x:Name="EskandarGlasses" Width="300" Height="300" Visibility="Collapsed" IsHitTestVisible="False"><Canvas.RenderTransform><TranslateTransform x:Name="EskandarGlassesMove"/></Canvas.RenderTransform>
 <Path Data="M91 134L73 124M209 134L227 124M141 136Q151 128 161 136" Stroke="#181B20" StrokeThickness="4" StrokeStartLineCap="Round"/>
 <Ellipse x:Name="EskandarLensL" Canvas.Left="91" Canvas.Top="114" Width="54" Height="48" Fill="#185A7790" Stroke="#1A1B1E" StrokeThickness="3.8"/>
 <Ellipse x:Name="EskandarLensR" Canvas.Left="158" Canvas.Top="114" Width="54" Height="48" Fill="#185A7790" Stroke="#1A1B1E" StrokeThickness="3.8"/>
 <Path Data="M99 130Q104 121 116 120M166 130Q171 121 183 120" Stroke="#EAF4FF" StrokeThickness="2.4" StrokeStartLineCap="Round" Opacity=".65"/>
-</Canvas></Canvas><Canvas x:Name="EskandarLaptop" Width="300" Height="300" Visibility="Collapsed">
+</Canvas></Canvas><Canvas x:Name="EskandarLaptop" Width="300" Height="300" Visibility="Collapsed"><Canvas.RenderTransform><TranslateTransform x:Name="EskandarLaptopMove"/></Canvas.RenderTransform>
 <Path Data="M100 210Q83 216 88 232L115 247Q126 245 126 237L109 223ZM200 210Q217 216 212 232L185 247Q174 245 174 237L191 223Z" Fill="#EBA36F" Stroke="#AD5E36" StrokeThickness="2"/>
 <Path x:Name="EskandarWorkSleeves" Data="M102 203Q86 205 87 221L105 228L119 213ZM198 203Q214 205 213 221L195 228L181 213Z" Fill="#0891B2" Stroke="#155E75" StrokeThickness="1.8"/><Path Data="M86 218H214L202 260H98Z" Fill="#A4B5C5" Stroke="#42566A" StrokeThickness="3" StrokeLineJoin="Round"/>
 <Path Data="M91 223H209L199 254H101Z" Fill="#CFDAE3"/>

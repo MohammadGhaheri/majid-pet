@@ -40,6 +40,11 @@ Run both commands to install both. To uninstall just one, use the same command w
 ### Eskandar wardrobe and accessories
 
 The entire garment reflects the current state: blue for idle, teal for work, cyan/blue for connecting/updating, purple for approval/pairing, green for success, orange for warnings, red for errors, muted red for offline and pink for petted. A cream T-shirt is worn while relaxing or dreaming. The black beret and round clear glasses appear during approval/pairing, clear glasses during laptop work, and dark round sunglasses on success. Accessories disappear in other states. All graphics remain local WPF vectors.
+### Eskandar motion
+
+The companion interpolates the shared head, body pose, facial curves, garment colors, and accessory placement over 280–620 ms. Furniture layers move and crossfade. A new status interrupts the motion from its currently displayed frame. Sunglasses use a translucent 60% tint. While standing idle or awaiting approval, Eskandar occasionally waves for about 1.45 seconds. The first wave is randomized between 9 and 18 seconds; subsequent waves are 18–32 seconds apart while eligible. Work, rest, sleep and interaction interrupt the wave. Windows accessibility animation settings take priority.
+
+[Native transition and wave frame preview](docs/eskandar/motion-preview.png)
 ## Install on Windows
 
 ### Requirements
