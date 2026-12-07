@@ -132,12 +132,13 @@ namespace MajidPet {
   }
 
   [STAThread] public static void Main(string[] args){
+   if(!IsEskandar&&args.Length==2&&args[0]=="--drag-preview"){try{ExportDragPreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"drag-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(!IsEskandar&&args.Length==2&&args[0]=="--transition-preview"){try{ExportTransitionPreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"transition-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(!IsEskandar&&args.Length==2&&args[0]=="--pipe-preview"){try{ExportPipe(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"pipe-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(!IsEskandar&&args.Length==2&&args[0]=="--hardwork-preview"){try{ExportHardWork(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"hardwork-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==2&&args[0]=="--dance-preview"){try{ExportDancePreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"dance-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==3&&args[0]=="--gallery"){try{ExportGallery(args[1],args[2]);}catch(Exception ex){File.WriteAllText(Path.Combine(args[2],"gallery-error.txt"),ex.ToString());Environment.Exit(1);}return;}
-   if(args.Contains("--selftest")){try{if(IsEskandar)TestEskandarScenes();else{TestDance();TestHardWork();TestPipe();TestVisualTransitions();}TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
+   if(args.Contains("--selftest")){try{if(IsEskandar)TestEskandarScenes();else{TestDance();TestHardWork();TestPipe();TestVisualTransitions();TestDragReaction();}TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    bool created;using(var mutex=new Mutex(true,"Local\\"+CharacterName+"Pet.IndependentCompanion",out created)){
     if(!created)return;
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
@@ -162,9 +163,32 @@ namespace MajidPet {
    if(double.TryParse(Value(pos,"x"),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out x)&&double.TryParse(Value(pos,"y"),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out y)){
     win.Left=Math.Max(work.Left,Math.Min(work.Right-win.Width,x));win.Top=Math.Max(work.Top,Math.Min(work.Bottom-win.Height,y));
    }
+   if(IsEskandar){
    art.MouseLeftButtonDown+=(s,e)=>{if(e.ClickCount==2){OpenOfficial();return;}down=e.GetPosition(art);dragging=false;art.CaptureMouse();};
    art.MouseMove+=(s,e)=>{if(art.IsMouseCaptured&&e.LeftButton==MouseButtonState.Pressed){Point q=e.GetPosition(art);if(Math.Abs(q.X-down.X)>5||Math.Abs(q.Y-down.Y)>5){dragging=true;art.ReleaseMouseCapture();try{win.DragMove();}catch{}SavePosition();}}};
    art.MouseLeftButtonUp+=(s,e)=>{if(art.IsMouseCaptured){art.ReleaseMouseCapture();if(!dragging){patUntil=DateTime.UtcNow.AddSeconds(2);RefreshPose();}}};
+   }else{
+    art.MouseLeftButtonDown+=(sender,e)=>{
+     if(e.ClickCount==2){if(art.IsMouseCaptured)art.ReleaseMouseCapture();OpenOfficial();return;}
+     down=e.GetPosition(art);dragging=false;dragPointer=CursorDip();dragWindow=new Point(win.Left,win.Top);
+     art.CaptureMouse();e.Handled=true;
+    };
+    art.MouseMove+=(sender,e)=>{
+     if(!art.IsMouseCaptured||e.LeftButton!=MouseButtonState.Pressed)return;
+     var q=CursorDip();
+     if(!dragging&&(Math.Abs(q.X-dragPointer.X)>5||Math.Abs(q.Y-dragPointer.Y)>5)){dragging=true;BeginHold();}
+     if(dragging&&held)MoveHeld();
+    };
+    art.MouseLeftButtonUp+=(sender,e)=>{
+     if(!art.IsMouseCaptured)return;
+     bool wasDrag=dragging;
+     if(held)EndHold();
+     art.ReleaseMouseCapture();dragging=false;
+     if(!wasDrag){patUntil=DateTime.UtcNow.AddSeconds(2);RefreshPose();}
+     e.Handled=true;
+    };
+    art.LostMouseCapture+=(sender,e)=>{if(held){EndHold();dragging=false;}};
+   }
    status.MouseLeftButtonUp+=(s,e)=>OpenOfficial();
    SelectLanguage(Value(ReadJson(Path.Combine(Home,"language.json")),"language","fa"),false);
    danceEnabled=Value(ReadJson(Path.Combine(Home,"dance.json")),"enabled","True").Equals("True",StringComparison.OrdinalIgnoreCase);
@@ -316,6 +340,18 @@ namespace MajidPet {
    if(agentKnown&&!agentPresent)state="offline";
    else if(agentKnown&&agentPresent&&state=="idle"&&connectionKnown&&!connected)state="offline";
    if(DateTime.UtcNow<patUntil&&(state=="idle"||state=="success"))state="petted";
+   if(!IsEskandar&&DragReaction){
+    if(state!=pose){
+     workSince=state=="working"?clock.Elapsed.TotalSeconds:double.PositiveInfinity;pose=state;
+     SetDragLabel(state);
+     if(transitionActive){
+      var color=(Color)ColorConverter.ConvertFromString(EarColor(state));
+      transitionTo.Colors[0]=transitionTo.Colors[1]=color;
+      transitionTo.Text=label.Text;transitionTo.TextOpacity=status.Visibility==Visibility.Visible?1:0;
+     }else ApplyEarColor(avatar,state);
+    }
+    return;
+   }
    VisualPose from=null;
    if(state!=pose){
     if(!IsEskandar&&pose!=""&&SystemParameters.ClientAreaAnimation)from=CaptureVisual();
@@ -877,7 +913,151 @@ namespace MajidPet {
    c.RenderVisualTransition(1);
   }
 
+  // Drag reactions are visual only: they never change the Agent state.
+  bool held=false,landing=false;
+  Point dragPointer,dragWindow,lastPointer;
+  double dragVelocity=0,heldAt,landAt,landLean,landLeft,landRight,landY,landFootL,landFootR,landHair;
+  double lastPointerAt,landPivot=210,landShadow=.18;
+  bool DragReaction {get{return held||landing;}}
+  Point CursorDip(){
+   var p=Forms.Cursor.Position;var source=PresentationSource.FromVisual(win);
+   return source!=null&&source.CompositionTarget!=null?source.CompositionTarget.TransformFromDevice.Transform(new Point(p.X,p.Y)):new Point(p.X,p.Y);
+  }
+  void SetDragLabel(string state){
+   if(phraseState!=state){phraseState=state;label.Text=ChoosePhrase(state);}
+   status.Opacity=1;status.Visibility=state=="idle"?Visibility.Collapsed:Visibility.Visible;
+  }
+  void BeginHold(){
+   if(IsEskandar)return;
+   var from=CaptureVisual();
+   held=true;landing=false;transitionActive=false;
+   StopDance();StopPipe();StopHardWork();ResetDanceTransforms();
+   Named<Canvas>("MajidDizzy").Visibility=Visibility.Collapsed;
+   ApplyPose("approval_needed");ApplyEarColor(avatar,pose);
+   var l=Named<Ellipse>("PupilL");var r=Named<Ellipse>("PupilR");
+   l.Height=r.Height=39;Canvas.SetTop(l,125.5);Canvas.SetTop(r,125.5);
+   l.Fill=r.Fill=Brush("#80DFFF");
+   Named<System.Windows.Shapes.Path>("Mouth").Data=Geometry.Parse("M142 177Q150 165 158 177Q150 185 142 177Z");
+   var brows=Named<System.Windows.Shapes.Path>("MajidBrows");
+   brows.Data=Geometry.Parse("M103 123Q117 111 131 115M171 115Q185 111 199 123");brows.Visibility=Visibility.Visible;
+   Named<RotateTransform>("MajidHairTilt").Angle=-7;
+   Named<ScaleTransform>("MajidHairScale").ScaleY=1.09;
+   SetDragLabel(pose);
+   if(SystemParameters.ClientAreaAnimation)BeginVisualTransition(from,"working");else NormalizePoseTarget();
+   heldAt=clock.Elapsed.TotalSeconds;
+   dragVelocity=0;lastPointer=CursorDip();lastPointerAt=heldAt;
+  }
+  void MoveHeld(){
+   var p=CursorDip();double now=clock.Elapsed.TotalSeconds;
+   double dt=Math.Max(.012,now-lastPointerAt);
+   double vx=Math.Max(-900,Math.Min(900,(p.X-lastPointer.X)/dt));
+   dragVelocity=.64*dragVelocity+.36*vx;lastPointer=p;lastPointerAt=now;
+   win.Left=dragWindow.X+p.X-dragPointer.X;win.Top=dragWindow.Y+p.Y-dragPointer.Y;
+  }
+  void HeldFrame(double t,double velocity){
+   double env=Ease(t/.24),lean=Math.Max(-11,Math.Min(11,-velocity*.016));
+   double sway=Math.Sin(t*4.2)*1.8*env;
+   var body=Named<RotateTransform>("MajidDanceBody");body.CenterY=210-135*env;body.Angle=env*lean+sway;
+   Named<Ellipse>("MajidGroundShadow").Opacity=.18-.15*env;
+   Named<RotateTransform>("MajidDanceArmL").Angle=env*(18-lean*.7);
+   Named<RotateTransform>("MajidDanceArmR").Angle=env*(-18-lean*.7);
+   Named<TranslateTransform>("MajidDanceFootL").Y=env*(2+1.5*Math.Sin(t*5));
+   Named<TranslateTransform>("MajidDanceFootR").Y=env*(2-1.5*Math.Sin(t*5));
+   Named<TranslateTransform>("MajidDanceBounce").Y=env*5;
+   Named<RotateTransform>("MajidHairSway").Angle=env*lean*.35;
+  }
+  void EndHold(){
+   if(!held)return;
+   held=false;landing=true;landAt=clock.Elapsed.TotalSeconds;
+   SavePosition();RecordLandingPose();
+  }
+  void RecordLandingPose(){
+   landLean=Named<RotateTransform>("MajidDanceBody").Angle;landPivot=Named<RotateTransform>("MajidDanceBody").CenterY;landShadow=Named<Ellipse>("MajidGroundShadow").Opacity;
+   landLeft=Named<RotateTransform>("MajidDanceArmL").Angle;
+   landRight=Named<RotateTransform>("MajidDanceArmR").Angle;
+   landY=Named<TranslateTransform>("MajidDanceBounce").Y;
+   landFootL=Named<TranslateTransform>("MajidDanceFootL").Y;
+   landFootR=Named<TranslateTransform>("MajidDanceFootR").Y;
+   landHair=Named<RotateTransform>("MajidHairSway").Angle;
+   if(motion!=null)motion.Interval=TimeSpan.FromMilliseconds(16);
+  }
+  void LandingFrame(double t){
+   double settle=1-Ease(t/.95),impact=Ease(t/.11)*(1-Ease((t-.11)/.34));
+   // Damped, two-direction balance correction. Zero at both endpoints.
+   double wobble=Math.Sin(t*Math.PI*3.4)*Math.Exp(-3.3*t)*13*(1-Ease((t-.7)/.25));
+   var body=Named<RotateTransform>("MajidDanceBody");body.CenterY=210+(landPivot-210)*settle;body.Angle=landLean*settle+wobble;
+   Named<Ellipse>("MajidGroundShadow").Opacity=Blend(.18,landShadow,settle);
+   Named<RotateTransform>("MajidDanceArmL").Angle=landLeft*settle+impact*14;
+   Named<RotateTransform>("MajidDanceArmR").Angle=landRight*settle-impact*14;
+   Named<TranslateTransform>("MajidDanceBounce").Y=landY*settle+impact*6;
+   Named<TranslateTransform>("MajidDanceFootL").Y=landFootL*settle;
+   Named<TranslateTransform>("MajidDanceFootR").Y=landFootR*settle;
+   Named<RotateTransform>("MajidHairSway").Angle=landHair*settle-wobble*.5;
+   var stars=Named<Canvas>("MajidDizzy");
+   stars.Visibility=Visibility.Visible;stars.Opacity=Ease(t/.16)*(1-Ease((t-.50)/.4));
+   Named<RotateTransform>("MajidDizzyOrbit").Angle=t*28;
+   var gaze=Named<TranslateTransform>("AvatarGaze");gaze.X=Math.Sin(t*7)*4*settle;gaze.Y=Math.Sin(t*5)*2*settle;
+  }
+  void FinishDragReaction(){
+   var from=CaptureVisual();held=landing=false;transitionActive=false;
+   Named<Canvas>("MajidDizzy").Visibility=Visibility.Collapsed;Named<Canvas>("MajidDizzy").Opacity=0;
+   Named<RotateTransform>("MajidDizzyOrbit").Angle=0;
+   Named<RotateTransform>("MajidDanceBody").CenterY=210;Named<Ellipse>("MajidGroundShadow").Opacity=.18;
+   ResetDanceTransforms();ApplyPose(pose);SetDragLabel(pose);
+   if(SystemParameters.ClientAreaAnimation)BeginVisualTransition(from,pose);else{NormalizePoseTarget();if(motion!=null)motion.Interval=TimeSpan.FromMilliseconds(33);}
+   if(pose=="idle"){nextDance=DateTime.UtcNow+FirstDance;nextPipe=clock.Elapsed.TotalSeconds+120;}
+  }
+  bool UpdateDragReaction(){
+   if(IsEskandar||!DragReaction)return false;
+   if(!win.IsVisible){FinishDragReaction();return false;}
+   if(!SystemParameters.ClientAreaAnimation){
+    if(landing){FinishDragReaction();return false;}return true;
+   }
+   if(held){
+    if(AdvanceVisualTransition())return true;
+    if(clock.Elapsed.TotalSeconds-lastPointerAt>.08)dragVelocity*=.82;
+    HeldFrame(clock.Elapsed.TotalSeconds-heldAt,dragVelocity);return true;
+   }
+   if(transitionActive){if(AdvanceVisualTransition())return true;RecordLandingPose();landAt=clock.Elapsed.TotalSeconds;}
+   double elapsed=clock.Elapsed.TotalSeconds-landAt;
+   if(elapsed>=.95){FinishDragReaction();return true;}
+   LandingFrame(elapsed);return true;
+  }
+  static void TestDragReaction(){
+   var c=new Companion();c.avatar=MakeAvatar();c.ApplyPose("idle");
+   c.HeldFrame(.4,400);
+   if(c.Named<RotateTransform>("MajidDanceBody").Angle>=0||Math.Abs(c.Named<RotateTransform>("MajidDanceArmL").Angle)<1)throw new Exception("Hold reaction failed");
+   c.landPivot=c.Named<RotateTransform>("MajidDanceBody").CenterY;c.landShadow=c.Named<Ellipse>("MajidGroundShadow").Opacity;c.landLean=c.Named<RotateTransform>("MajidDanceBody").Angle;c.landLeft=c.Named<RotateTransform>("MajidDanceArmL").Angle;c.landRight=c.Named<RotateTransform>("MajidDanceArmR").Angle;c.landY=c.Named<TranslateTransform>("MajidDanceBounce").Y;
+   c.LandingFrame(0);if(Math.Abs(c.Named<RotateTransform>("MajidDanceBody").Angle-c.landLean)>1e-8)throw new Exception("Landing jump");
+   c.LandingFrame(.3);if(c.Named<Canvas>("MajidDizzy").Opacity<.5)throw new Exception("Missing dizziness");
+   c.LandingFrame(.95);if(Math.Abs(c.Named<RotateTransform>("MajidDanceBody").Angle)>1e-6||c.Named<Canvas>("MajidDizzy").Opacity>1e-6)throw new Exception("Landing did not settle"); if(Math.Abs(c.Named<RotateTransform>("MajidDanceBody").CenterY-210)>1e-6||Math.Abs(c.Named<Ellipse>("MajidGroundShadow").Opacity-.18)>1e-6)throw new Exception("Ground contact failed");
+  }
+  static void ExportDragPreview(string output){
+   var visual=new DrawingVisual();
+   using(var dc=visual.RenderOpen()){
+    dc.DrawRectangle(Brush("#F1F5F9"),null,new Rect(0,0,1240,390));
+    DrawText(dc,"MAJID / PICK UP & LAND",24,16,16,"#C2410C",true);
+    DrawText(dc,"A little character, a little gravity",24,40,30,"#0F172A",true);
+    string[] captions={"Held / left","Held / right","Landing / dizzy","Back to idle"};
+    for(int i=0;i<4;i++){
+     var c=new Companion();c.avatar=MakeAvatar();c.ApplyPose(i==3?"idle":"approval_needed");ApplyEarColor(c.avatar,"idle");
+     if(i<3){
+      var l=c.Named<Ellipse>("PupilL");var r=c.Named<Ellipse>("PupilR");l.Height=r.Height=39;Canvas.SetTop(l,125.5);Canvas.SetTop(r,125.5);l.Fill=r.Fill=Brush("#80DFFF");
+      c.Named<System.Windows.Shapes.Path>("Mouth").Data=Geometry.Parse("M142 177Q150 165 158 177Q150 185 142 177Z");
+      c.HeldFrame(.5,i==0?-450:450);
+      if(i==2){c.landPivot=c.Named<RotateTransform>("MajidDanceBody").CenterY;c.landShadow=c.Named<Ellipse>("MajidGroundShadow").Opacity;c.landLean=-6;c.landLeft=18;c.landRight=-18;c.landY=5;c.LandingFrame(.3);}
+     }
+     c.avatar.Measure(new Size(300,300));c.avatar.Arrange(new Rect(0,0,300,300));c.avatar.UpdateLayout();
+     var im=new RenderTargetBitmap(600,600,192,192,PixelFormats.Pbgra32);im.Render(c.avatar);
+     double x=24+i*300;dc.DrawRoundedRectangle(Brush("#FFFFFF"),null,new Rect(x,90,284,280),16,16);
+     dc.DrawImage(im,new Rect(x+24,94,236,236));DrawText(dc,captions[i],x+16,342,17,"#334155",true);
+    }
+   }
+   var sheet=new RenderTargetBitmap(1240,390,96,96,PixelFormats.Pbgra32);sheet.Render(visual);SavePng(sheet,output);
+  }
+
   void Animate(){
+   if(UpdateDragReaction())return;
    if(!IsEskandar&&AdvanceVisualTransition())return;
    if(IsEskandar)UpdateEskandarRest();else{if(UpdatePipe())return;UpdateDance();} if(UpdateHardWork()||!win.IsVisible||dancing)return;
    var gaze=Named<TranslateTransform>("AvatarGaze");var sway=Named<RotateTransform>("MajidHairSway");
