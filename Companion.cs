@@ -28,7 +28,7 @@ namespace MajidPet {
   const string CharacterName="Majid";
   static readonly bool IsEskandar=false;
 #endif
-  static readonly string Home=Path.Combine(Local,CharacterName+"Pet","Companion");
+  static string Home=Path.Combine(Local,CharacterName+"Pet","Companion");
   static readonly string Ragna=Path.Combine(Local,"Ragna");
   static readonly JavaScriptSerializer Json=new JavaScriptSerializer();
   Window win; FrameworkElement avatar; TextBlock label; Border status;
@@ -162,13 +162,42 @@ namespace MajidPet {
    if(!IsEskandar&&args.Length==2&&args[0]=="--hardwork-preview"){try{ExportHardWork(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"hardwork-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==2&&args[0]=="--dance-preview"){try{ExportDancePreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"dance-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==3&&args[0]=="--gallery"){try{ExportGallery(args[1],args[2]);}catch(Exception ex){File.WriteAllText(Path.Combine(args[2],"gallery-error.txt"),ex.ToString());Environment.Exit(1);}return;}
-   if(args.Contains("--selftest")){try{if(IsEskandar){TestEskandarScenes();TestEskandarWardrobe();TestEskandarTransitions();}else{TestDance();TestHardWork();TestPipe();TestVisualTransitions();TestDragReaction();}TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
+   if(args.Contains("--selftest")){try{if(args.Length==2&&args[0]=="--selftest")Home=Path.GetFullPath(args[1]);TestPetIcon();if(IsEskandar){TestEskandarScenes();TestEskandarWardrobe();TestEskandarTransitions();}else{TestDance();TestHardWork();TestPipe();TestVisualTransitions();TestDragReaction();}TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    bool created;using(var mutex=new Mutex(true,"Local\\"+CharacterName+"Pet.IndependentCompanion",out created)){
     if(!created)return;
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
     new Companion().Init();app.Run();
    }
   }
+  // Render the installed character itself, including its face, as a transparent tray icon.
+  System.Drawing.Icon petIcon;
+  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr hIcon);
+  static System.Drawing.Icon CreatePetIcon(){
+   var bitmap=RenderAvatar(Path.Combine(Home,"avatar.xaml"),"idle");
+   var crop=new CroppedBitmap(bitmap,new Int32Rect(70,0,460,460));
+   var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(crop));
+   using(var stream=new MemoryStream()){
+    png.Save(stream);stream.Position=0;
+    using(var source=new System.Drawing.Bitmap(stream))
+    using(var small=new System.Drawing.Bitmap(32,32,System.Drawing.Imaging.PixelFormat.Format32bppArgb)){
+     using(var g=System.Drawing.Graphics.FromImage(small)){
+      g.Clear(System.Drawing.Color.Transparent);g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+      g.DrawImage(source,new System.Drawing.Rectangle(0,0,32,32));
+     }
+     IntPtr handle=small.GetHicon();
+     try{using(var borrowed=System.Drawing.Icon.FromHandle(handle)){return (System.Drawing.Icon)borrowed.Clone();}}
+     finally{DestroyIcon(handle);}
+    }
+   }
+  }
+  static void TestPetIcon(){
+   using(var ico=CreatePetIcon()){if(ico.Width!=32||ico.Height!=32)throw new Exception("Invalid tray icon");using(var b=ico.ToBitmap()){int visible=0;for(int y=0;y<32;y++)for(int x=0;x<32;x++)if(b.GetPixel(x,y).A>100)visible++;if(visible<50)throw new Exception("Empty tray icon");}}
+  }
+  bool AutoUpdateEnabled(){return !Value(ReadJson(Path.Combine(Home,"auto-update.json")),"enabled","True").Equals("False",StringComparison.OrdinalIgnoreCase);}
+  void SetAutoUpdate(bool enabled){
+   File.WriteAllText(Path.Combine(Home,"auto-update.json"),Json.Serialize(new Dictionary<string,bool>{{"enabled",enabled}}));
+  }
+
   void Init(){
    Directory.CreateDirectory(Home);
    avatar=MakeAvatar();
@@ -230,21 +259,23 @@ namespace MajidPet {
    trayMenu.Items.Add("Show "+CharacterName,null,(s,e)=>{win.Show();});
    trayMenu.Items.Add("Hide "+CharacterName,null,(s,e)=>win.Hide());
    trayMenu.Items.Add("Open Ragna controls",null,(s,e)=>OpenOfficial());
+   var autoUpdateItem=new Forms.ToolStripMenuItem("Automatic updates"){CheckOnClick=true,Checked=AutoUpdateEnabled()};autoUpdateItem.CheckedChanged+=(s,e)=>SetAutoUpdate(autoUpdateItem.Checked);trayMenu.Items.Add(autoUpdateItem);
    trayMenu.Items.Add("Exit "+CharacterName+" only",null,(s,e)=>Exit());
-   tray=new Forms.NotifyIcon{Icon=System.Drawing.SystemIcons.Application,Text=CharacterName+" Companion",Visible=true,ContextMenuStrip=trayMenu};
+   try{petIcon=CreatePetIcon();}catch{}
+   tray=new Forms.NotifyIcon{Icon=petIcon??System.Drawing.SystemIcons.Application,Text=CharacterName+" Companion",Visible=true,ContextMenuStrip=trayMenu};
    tray.DoubleClick+=(s,e)=>{if(win.IsVisible)win.Hide();else win.Show();};
    win.Closing+=(s,e)=>{if(!closing){e.Cancel=true;win.Hide();}};
    timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};timer.Tick+=(s,e)=>{try{Tick();}catch{}};
    motion=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(33)};motion.Tick+=(s,e)=>{try{Animate();}catch{}};
    Tick();timer.Start();motion.Start();win.Show();
-   File.WriteAllText(Path.Combine(Home,"ready.txt"),DateTime.UtcNow.ToString("o"));
+   File.WriteAllText(Path.Combine(Home,"ready.txt"),DateTime.UtcNow.ToString("o"));File.WriteAllText(Path.Combine(Home,"ready-pid.txt"),Process.GetCurrentProcess().Id.ToString());
   }
   void SavePosition(){try{var p=new Dictionary<string,double>{{"x",win.Left},{"y",win.Top}};File.WriteAllText(Path.Combine(Home,"position.json"),Json.Serialize(p));}catch{}}
   void OpenOfficial(){
    try{using(var signal=EventWaitHandle.OpenExisting("Local\\RagnaPet.Show")){signal.Set();}}
    catch{label.Text=language=="fa"?"رگنا رو از Tray باز کن داش":"Open Ragna from tray";status.Visibility=Visibility.Visible;phraseState=null;}
   }
-  void Exit(){closing=true;timer.Stop();motion.Stop();tray.Visible=false;tray.Dispose();win.Close();Application.Current.Shutdown();}
+  void Exit(){closing=true;timer.Stop();motion.Stop();tray.Visible=false;tray.Dispose();if(petIcon!=null)petIcon.Dispose();win.Close();Application.Current.Shutdown();}
   void Tick(){
    DateTime now=DateTime.UtcNow;
    if(now>=nextSettings){

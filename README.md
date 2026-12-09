@@ -125,6 +125,13 @@ powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode U
 
 This leaves the official Ragna installation untouched. Majid's local files remain under `%LOCALAPPDATA%\MajidPet\Companion` and can be removed separately if no longer needed.
 
+## Tray icons and automatic updates
+
+Each installed character displays its own face as a transparent Windows notification-area icon, rendered from the actual installed avatar. Right-click that tray icon to show or hide your pet, open Ragna, exit, or toggle **Automatic updates**. Updates are enabled by default and checked every four hours while the Windows user is signed in and the pet is running.
+
+The updater checks the public main branch of this repository over HTTPS, compares the full commit ID against revision.txt, downloads that exact revision and builds/tests the new character in a separate staging directory. A failed build leaves the running version untouched. On deployment failure, the installer restores previous managed files and requests a restart of the previous version; a recovery backup is retained. Local preferences, custom dialogue packs and saved position remain untouched. Only the selected pet is restarted, not Ragna. No GitHub token is required. Automatic updates trust code published to this repository; they are not a signed-release verification system.
+
+To disable updating, uncheck **Automatic updates** in the pet's tray menu. The updater log is update.log in the corresponding Companion directory. The updater skips checks when the pet is exited. Uninstall removes both scheduled tasks.
 ## Reproduce the expression gallery
 
 ```powershell
