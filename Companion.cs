@@ -678,8 +678,9 @@ namespace MajidPet {
     case "petted":h=rh=8;tilt=-5;stretch=1.08;m="M134 171Q150 191 166 171";break;
    }
    if(IsEskandar){color="#37251F";h=Math.Min(h,19);rh=Math.Min(rh,19);if(b.Length==0)b="M98 123Q114 106 133 119M166 119Q185 105 204 121";m="M136 184Q150 193 164 184";if(state=="error"||state=="offline")m="M138 191Q150 181 162 191";if(state=="approval_needed")b="M98 119Q114 100 134 114M166 124Q186 117 204 123";} l.Height=h;r.Height=rh;Canvas.SetTop(l,(IsEskandar?139:145)-h/2);Canvas.SetTop(r,(IsEskandar?139:145)-rh/2);l.Fill=r.Fill=Brush(color);
-   if(hl!=null)hl.Visibility=h>=(IsEskandar?16:25)?Visibility.Visible:Visibility.Collapsed;
-   if(hr!=null)hr.Visibility=rh>=(IsEskandar?16:25)?Visibility.Visible:Visibility.Collapsed;
+   if(hl!=null)hl.Visibility=h>=(IsEskandar?16:17)?Visibility.Visible:Visibility.Collapsed;
+   if(hr!=null)hr.Visibility=rh>=(IsEskandar?16:17)?Visibility.Visible:Visibility.Collapsed;
+   if(!IsEskandar)PositionEyeHighlights(0,0);
    mouth.Data=Geometry.Parse(m);mouth.Stroke=Brush(IsEskandar?"#7A3C34":color);
    if(brows!=null){brows.Visibility=b.Length>0?Visibility.Visible:Visibility.Collapsed;if(b.Length>0){brows.Data=Geometry.Parse(b);brows.Stroke=Brush(IsEskandar?"#33221B":color);}}
    if(IsEskandar)SetEskandarEyesClosed(state=="sleep");
@@ -1305,10 +1306,29 @@ namespace MajidPet {
     reversals=0;
    }
   }
+  // Keep the cyan eye itself nearly stationary. The small white highlight
+  // carries most of the gaze, constrained to remain inside its current eye.
+  void PositionEyeHighlight(string pupilName,string highlightName,double x,double y){
+   var pupil=Named<Ellipse>(pupilName);var h=Named<Ellipse>(highlightName);
+   if(pupil==null||h==null)return;
+   double rx=pupil.Width/2,ry=pupil.Height/2;
+   if(rx<=0||ry<=0)return;
+   h.Width=Math.Min(8,pupil.Height*.34);h.Height=Math.Min(10,pupil.Height*.36);
+   double margin=.94-Math.Max(h.Width/(2*rx),h.Height/(2*ry));
+   double dx=.88*ClampLook(x/8,1)-.10,dy=.85*ClampLook(y/5,1)-.20;
+   double n=Math.Max(1,Math.Sqrt(dx*dx+dy*dy));
+   Canvas.SetLeft(h,Canvas.GetLeft(pupil)+rx+rx*margin*dx/n-h.Width/2);
+   Canvas.SetTop(h,Canvas.GetTop(pupil)+ry+ry*margin*dy/n-h.Height/2);
+  }
+  void PositionEyeHighlights(double x,double y){
+   if(IsEskandar)return;
+   PositionEyeHighlight("PupilL","MajidHighlightL",x,y);
+   PositionEyeHighlight("PupilR","MajidHighlightR",x,y);
+  }
   void ResetPointerOverlay(){
    if(IsEskandar)return;
    lookX=lookY=0;mouseSampleAt=-1;fastAt=-10;reversals=0;dizzyAt=-10;
-   var look=Named<TranslateTransform>("MajidMouseLook");look.X=look.Y=0;
+   var look=Named<TranslateTransform>("MajidMouseLook");look.X=look.Y=0;PositionEyeHighlights(0,0);
    Named<RotateTransform>("MajidMouseHeadTilt").Angle=0;
    Named<RotateTransform>("MajidMouseStarsSpin").Angle=0;
    var stars=Named<Canvas>("MajidMouseStars");stars.Opacity=0;stars.Visibility=Visibility.Collapsed;
@@ -1323,8 +1343,11 @@ namespace MajidPet {
    var baseLook=Named<TranslateTransform>("AvatarGaze");
    var overlay=Named<TranslateTransform>("MajidMouseLook");
    // Compensate for scene gaze so the final pupil position remains bounded.
-   overlay.X=ClampLook(lookX+env*2.5*Math.Sin(elapsed*9),8)-baseLook.X;
-   overlay.Y=ClampLook(lookY+env*1.7*Math.Cos(elapsed*8),5)-baseLook.Y;
+   double focusX=ClampLook(lookX+env*2.5*Math.Sin(elapsed*9),8);
+   double focusY=ClampLook(lookY+env*1.7*Math.Cos(elapsed*8),5);
+   overlay.X=focusX*.25-baseLook.X;
+   overlay.Y=focusY*.24-baseLook.Y;
+   PositionEyeHighlights(focusX,focusY);
    Named<RotateTransform>("MajidMouseHeadTilt").Angle=wobble;
    var stars=Named<Canvas>("MajidMouseStars");
    stars.Opacity=env*.93;stars.Visibility=env>.001?Visibility.Visible:Visibility.Collapsed;
@@ -1365,7 +1388,7 @@ namespace MajidPet {
    if(c.pose!="working"||!c.hardWorking||c.Named<Canvas>("MajidWorkWrench").Visibility!=Visibility.Visible||c.Named<RotateTransform>("MajidDanceArmR").Angle!=arm||c.Named<TranslateTransform>("MajidDanceFootL").Y!=foot)throw new Exception("Work scene disturbed");
    if(c.Named<Canvas>("MajidMouseStars").Opacity<=0||Math.Abs(c.Named<RotateTransform>("MajidMouseHeadTilt").Angle)<.1)throw new Exception("Mouse dizziness missing");
    var gaze=c.Named<TranslateTransform>("AvatarGaze");var over=c.Named<TranslateTransform>("MajidMouseLook");
-   if(Math.Abs(gaze.X+over.X)>8.0001||Math.Abs(gaze.Y+over.Y)>5.0001)throw new Exception("Gaze exceeded bounds");
+   if(Math.Abs(gaze.X+over.X)>2.0001||Math.Abs(gaze.Y+over.Y)>1.2001)throw new Exception("Gaze exceeded bounds");
    c.StopHardWork();c.pose="idle";c.ApplyPose("idle");c.dancing=true;c.Named<Canvas>("MajidShapo").Visibility=Visibility.Visible;c.DanceFrame(1);
    double hat=c.Named<Canvas>("MajidShapo").Opacity;double body=c.Named<RotateTransform>("MajidDanceBody").Angle;
    c.PointerFrame(new Point(500,145),.033,1.4);
@@ -1376,6 +1399,24 @@ namespace MajidPet {
    if(!c.pipeActive||c.Named<Canvas>("MajidPipe").Visibility!=Visibility.Visible||c.Named<Ellipse>("MajidPipeEmber").Opacity!=ember)throw new Exception("Pipe disturbed");
    c.PointerFrame(new Point(150,145),.033,2.1);
    if(c.Named<Canvas>("MajidMouseStars").Visibility!=Visibility.Collapsed||c.Named<RotateTransform>("MajidMouseHeadTilt").Angle!=0)throw new Exception("Dizziness did not expire");
+   c.ResetPointerOverlay();
+   foreach(string state in GalleryStates){
+    c.ApplyPose(state);
+    c.PositionEyeHighlights(-8,-5);
+    double left=Canvas.GetLeft(c.Named<Ellipse>("MajidHighlightL"));
+    c.PositionEyeHighlights(8,5);
+    if(Canvas.GetLeft(c.Named<Ellipse>("MajidHighlightL"))<=left)throw new Exception("Highlight gaze direction failed");
+    foreach(double x in new[]{-8.0,0,8})foreach(double y in new[]{-5.0,0,5}){
+     c.PositionEyeHighlights(x,y);
+     foreach(string side in new[]{"L","R"}){
+      var eye=c.Named<Ellipse>("Pupil"+side);var white=c.Named<Ellipse>("MajidHighlight"+side);
+      double rx=eye.Width/2,ry=eye.Height/2;
+      double dx=(Canvas.GetLeft(white)+white.Width/2-Canvas.GetLeft(eye)-rx)/rx;
+      double dy=(Canvas.GetTop(white)+white.Height/2-Canvas.GetTop(eye)-ry)/ry;
+      if(Math.Sqrt(dx*dx+dy*dy)+Math.Max(white.Width/(2*rx),white.Height/(2*ry))>1.00001)throw new Exception("Highlight escaped eye");
+     }
+    }
+   }
    c.ResetPointerOverlay();
   }
   static void ExportPointerPreview(string output){
