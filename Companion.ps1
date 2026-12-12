@@ -1,10 +1,12 @@
 param(
  [ValidateSet('Build','Install','Stop','Uninstall')][string]$Mode='Build',
- [ValidateSet('Majid','Eskandar')][string]$Character='Majid',
+ [ValidateSet('Majid','Eskandar','Leni')][string]$Character='Majid',
  [ValidatePattern('^([0-9a-f]{40}|unknown)$')][string]$Revision='unknown',
  [switch]$FromUpdater
 )
 $ErrorActionPreference='Stop'
+# Leni remains gated until its verified source and migration are imported.
+if($Character -eq 'Leni'){throw 'Leni integration is not yet released; existing installations are unchanged.'}
 $ProgressPreference='SilentlyContinue'
 $parent=Join-Path $env:LOCALAPPDATA ($Character+'Pet')
 $root=Join-Path $parent 'Companion'
