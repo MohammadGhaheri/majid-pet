@@ -1,10 +1,11 @@
 param(
  [ValidateSet('Build','Install','Stop','Uninstall')][string]$Mode='Build',
- [ValidateSet('Majid','Eskandar')][string]$Character='Majid',
+ [ValidateSet('Majid','Eskandar','Leni')][string]$Character='Majid',
  [ValidatePattern('^([0-9a-f]{40}|unknown)$')][string]$Revision='unknown',
  [switch]$FromUpdater
 )
 $ErrorActionPreference='Stop'
+if($Character -eq 'Leni'){ & (Join-Path $PSScriptRoot 'leni\Install.ps1') -Mode $Mode -Revision $Revision -FromUpdater:$FromUpdater; return }
 $ProgressPreference='SilentlyContinue'
 $parent=Join-Path $env:LOCALAPPDATA ($Character+'Pet')
 $root=Join-Path $parent 'Companion'

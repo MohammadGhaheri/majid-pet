@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet('Majid','Eskandar')][string]$Character,[switch]$CheckOnly)
+param([Parameter(Mandatory=$true)][ValidateSet('Majid','Eskandar','Leni')][string]$Character,[switch]$CheckOnly)
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $root=Join-Path $env:LOCALAPPDATA ($Character+'Pet\Companion')
