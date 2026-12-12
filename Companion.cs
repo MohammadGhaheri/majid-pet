@@ -155,6 +155,7 @@ namespace MajidPet {
    var sheet=new RenderTargetBitmap(1200,1100,96,96,PixelFormats.Pbgra32);sheet.Render(visual);SavePng(sheet,output);
   }
   [STAThread] public static void Main(string[] args){
+   if(!IsEskandar&&args.Length==2&&args[0]=="--pointer-preview"){try{ExportPointerPreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"pointer-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(IsEskandar&&args.Length==2&&args[0]=="--motion-preview"){try{ExportEskandarMotion(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"motion-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(!IsEskandar&&args.Length==2&&args[0]=="--drag-preview"){try{ExportDragPreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"drag-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(!IsEskandar&&args.Length==2&&args[0]=="--transition-preview"){try{ExportTransitionPreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"transition-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
@@ -162,7 +163,7 @@ namespace MajidPet {
    if(!IsEskandar&&args.Length==2&&args[0]=="--hardwork-preview"){try{ExportHardWork(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"hardwork-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==2&&args[0]=="--dance-preview"){try{ExportDancePreview(args[1]);}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"dance-preview-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    if(args.Length==3&&args[0]=="--gallery"){try{ExportGallery(args[1],args[2]);}catch(Exception ex){File.WriteAllText(Path.Combine(args[2],"gallery-error.txt"),ex.ToString());Environment.Exit(1);}return;}
-   if(args.Contains("--selftest")){try{if(args.Length==2&&args[0]=="--selftest")Home=Path.GetFullPath(args[1]);TestPetIcon();if(IsEskandar){TestEskandarScenes();TestEskandarWardrobe();TestEskandarTransitions();}else{TestDance();TestHardWork();TestPipe();TestVisualTransitions();TestDragReaction();}TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
+   if(args.Contains("--selftest")){try{if(args.Length==2&&args[0]=="--selftest")Home=Path.GetFullPath(args[1]);TestPetIcon();if(IsEskandar){TestEskandarScenes();TestEskandarWardrobe();TestEskandarTransitions();}else{TestDance();TestHardWork();TestPipe();TestVisualTransitions();TestDragReaction();TestPointerOverlay();}TestPersonality();var a=MakeAvatar();if(a.FindName("MajidHairTilt")==null)throw new Exception("Missing hair"); foreach(string state in new[]{"idle","working","warning","error","offline","approval_needed","connecting","success","deploying","pairing","petted"}){ApplyEarColor(a,state);var left=(SolidColorBrush)((Rectangle)a.FindName("MajidEarL")).Fill;var right=(SolidColorBrush)((Rectangle)a.FindName("MajidEarR")).Fill;if(left.Color!=right.Color||left.Color!=(Color)ColorConverter.ConvertFromString(EarColor(state)))throw new Exception("Ear palette failed: "+state);}}catch(Exception ex){File.WriteAllText(Path.Combine(Home,"selftest-error.txt"),ex.ToString());Environment.Exit(1);}return;}
    bool created;using(var mutex=new Mutex(true,"Local\\"+CharacterName+"Pet.IndependentCompanion",out created)){
     if(!created)return;
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
@@ -1280,7 +1281,126 @@ namespace MajidPet {
    var sheet=new RenderTargetBitmap(1240,390,96,96,PixelFormats.Pbgra32);sheet.Render(visual);SavePng(sheet,output);
   }
 
-  void Animate(){
+  // Independent pointer overlay. No Agent state, scene flag, scene clock or
+  // base animation transform is changed here.
+  const double MouseDizzyLength=1.05,MouseDizzyCooldown=2.5;
+  double lookX,lookY,mouseSampleAt=-1,fastAt=-10,dizzyAt=-10;
+  Point mouseSample;
+  Vector fastDirection;
+  int reversals;
+  static double ClampLook(double v,double max){return Math.Max(-max,Math.Min(max,v));}
+  void SampleMouseShake(Point p,double now){
+   if(mouseSampleAt<0){mouseSample=p;mouseSampleAt=now;return;}
+   double dt=now-mouseSampleAt;
+   if(dt<.012)return;
+   Vector delta=p-mouseSample;mouseSample=p;mouseSampleAt=now;
+   if(dt>.25){reversals=0;fastAt=-10;return;}
+   if(now-fastAt>.65)reversals=0;
+   if(delta.Length<18||delta.Length/dt<1400)return;
+   delta.Normalize();
+   if(now-fastAt<=.65&&Vector.Multiply(delta,fastDirection)<-.35)reversals++;
+   fastAt=now;fastDirection=delta;
+   if(reversals>=2){
+    if(now-dizzyAt>=MouseDizzyCooldown)dizzyAt=now;
+    reversals=0;
+   }
+  }
+  void ResetPointerOverlay(){
+   if(IsEskandar)return;
+   lookX=lookY=0;mouseSampleAt=-1;fastAt=-10;reversals=0;dizzyAt=-10;
+   var look=Named<TranslateTransform>("MajidMouseLook");look.X=look.Y=0;
+   Named<RotateTransform>("MajidMouseHeadTilt").Angle=0;
+   Named<RotateTransform>("MajidMouseStarsSpin").Angle=0;
+   var stars=Named<Canvas>("MajidMouseStars");stars.Opacity=0;stars.Visibility=Visibility.Collapsed;
+  }
+  void PointerFrame(Point local,double dt,double now){
+   double tx=ClampLook((local.X-150)/21,8),ty=ClampLook((local.Y-145)/26,5);
+   double follow=1-Math.Exp(-Math.Max(0,Math.Min(.1,dt))/.065);
+   lookX=Blend(lookX,tx,follow);lookY=Blend(lookY,ty,follow);
+   double elapsed=now-dizzyAt;
+   double env=elapsed>=0&&elapsed<MouseDizzyLength?Ease(elapsed/.13)*(1-Ease((elapsed-.42)/.63)):0;
+   double wobble=env*5*Math.Sin(elapsed*2*Math.PI*2.15);
+   var baseLook=Named<TranslateTransform>("AvatarGaze");
+   var overlay=Named<TranslateTransform>("MajidMouseLook");
+   // Compensate for scene gaze so the final pupil position remains bounded.
+   overlay.X=ClampLook(lookX+env*2.5*Math.Sin(elapsed*9),8)-baseLook.X;
+   overlay.Y=ClampLook(lookY+env*1.7*Math.Cos(elapsed*8),5)-baseLook.Y;
+   Named<RotateTransform>("MajidMouseHeadTilt").Angle=wobble;
+   var stars=Named<Canvas>("MajidMouseStars");
+   stars.Opacity=env*.93;stars.Visibility=env>.001?Visibility.Visible:Visibility.Collapsed;
+   Named<RotateTransform>("MajidMouseStarsSpin").Angle=env>0?elapsed*26:0;
+  }
+  void UpdatePointerOverlay(){
+   if(IsEskandar)return;
+   // Drag and landing already have their own reactions. Honor the OS accessibility
+   // switch; the explicitly requested pointer overlay is otherwise independent.
+   if(win==null||!win.IsVisible||DragReaction||win.IsMouseCaptureWithin||!SystemParameters.ClientAreaAnimation){ResetPointerOverlay();return;}
+   double now=clock.Elapsed.TotalSeconds;
+   double dt=mouseSampleAt<0?.033:now-mouseSampleAt;
+   var cursor=Forms.Cursor.Position;
+   var local=avatar.PointFromScreen(new Point(cursor.X,cursor.Y));
+   SampleMouseShake(CursorDip(),now);
+   PointerFrame(local,dt,now);
+  }
+  static void TestPointerOverlay(){
+   var c=new Companion();c.avatar=MakeAvatar();c.ApplyPose("working");c.pose="working";
+   c.SampleMouseShake(new Point(0,0),0);
+   c.SampleMouseShake(new Point(100,0),.04);
+   if(c.dizzyAt>=0)throw new Exception("Single motion must not trigger dizziness");
+   c.SampleMouseShake(new Point(0,0),.08);c.SampleMouseShake(new Point(100,0),.12);
+   if(Math.Abs(c.dizzyAt-.12)>1e-8)throw new Exception("Mouse shake was not detected");
+   double triggered=c.dizzyAt;
+   c.SampleMouseShake(new Point(0,0),.16);c.SampleMouseShake(new Point(100,0),.20);
+   if(c.dizzyAt!=triggered)throw new Exception("Mouse shake cooldown failed");
+   c.ResetPointerOverlay();
+   c.PointerFrame(new Point(500,145),.1,0);
+   if(c.Named<TranslateTransform>("MajidMouseLook").X<=0)throw new Exception("Pointer gaze direction failed");
+   for(int i=0;i<20;i++)c.PointerFrame(new Point(-500,145),.033,.033*i);
+   if(c.Named<TranslateTransform>("MajidMouseLook").X>=0)throw new Exception("Pointer gaze reversal failed");
+   c.dizzyAt=1;
+   c.hardWorking=true;c.HardWorkFrame(.7,true);
+   double arm=c.Named<RotateTransform>("MajidDanceArmR").Angle;
+   double foot=c.Named<TranslateTransform>("MajidDanceFootL").Y;
+   c.PointerFrame(new Point(500,-500),.033,1.3);
+   if(c.pose!="working"||!c.hardWorking||c.Named<Canvas>("MajidWorkWrench").Visibility!=Visibility.Visible||c.Named<RotateTransform>("MajidDanceArmR").Angle!=arm||c.Named<TranslateTransform>("MajidDanceFootL").Y!=foot)throw new Exception("Work scene disturbed");
+   if(c.Named<Canvas>("MajidMouseStars").Opacity<=0||Math.Abs(c.Named<RotateTransform>("MajidMouseHeadTilt").Angle)<.1)throw new Exception("Mouse dizziness missing");
+   var gaze=c.Named<TranslateTransform>("AvatarGaze");var over=c.Named<TranslateTransform>("MajidMouseLook");
+   if(Math.Abs(gaze.X+over.X)>8.0001||Math.Abs(gaze.Y+over.Y)>5.0001)throw new Exception("Gaze exceeded bounds");
+   c.StopHardWork();c.pose="idle";c.ApplyPose("idle");c.dancing=true;c.Named<Canvas>("MajidShapo").Visibility=Visibility.Visible;c.DanceFrame(1);
+   double hat=c.Named<Canvas>("MajidShapo").Opacity;double body=c.Named<RotateTransform>("MajidDanceBody").Angle;
+   c.PointerFrame(new Point(500,145),.033,1.4);
+   if(!c.dancing||c.Named<Canvas>("MajidShapo").Opacity!=hat||c.Named<RotateTransform>("MajidDanceBody").Angle!=body)throw new Exception("Dance disturbed");
+   c.dancing=false;c.ResetDanceTransforms();c.pipeActive=true;c.PipeFrame(2,true);
+   double ember=c.Named<Ellipse>("MajidPipeEmber").Opacity;
+   c.PointerFrame(new Point(100,145),.033,1.5);
+   if(!c.pipeActive||c.Named<Canvas>("MajidPipe").Visibility!=Visibility.Visible||c.Named<Ellipse>("MajidPipeEmber").Opacity!=ember)throw new Exception("Pipe disturbed");
+   c.PointerFrame(new Point(150,145),.033,2.1);
+   if(c.Named<Canvas>("MajidMouseStars").Visibility!=Visibility.Collapsed||c.Named<RotateTransform>("MajidMouseHeadTilt").Angle!=0)throw new Exception("Dizziness did not expire");
+   c.ResetPointerOverlay();
+  }
+  static void ExportPointerPreview(string output){
+   var visual=new DrawingVisual();
+   using(var dc=visual.RenderOpen()){
+    dc.DrawRectangle(Brush("#F1F5F9"),null,new Rect(0,0,1240,390));
+    DrawText(dc,"MAJID / POINTER REACTIONS",24,16,16,"#C2410C",true);
+    DrawText(dc,"Eyes follow you. Work goes on.",24,40,30,"#0F172A",true);
+    string[] captions={"Look left","Look right","Dizzy / working","Dizzy / pipe"};
+    for(int i=0;i<4;i++){
+     var c=new Companion();c.avatar=MakeAvatar();c.ApplyPose(i==2?"working":"idle");
+     if(i==2)c.HardWorkFrame(.7,true);if(i==3)c.PipeFrame(2,true);
+     if(i>=2)c.dizzyAt=0;
+     for(int n=0;n<12;n++)c.PointerFrame(new Point(i==0?-180:480,145),.033,.3);
+     c.avatar.Measure(new Size(300,300));c.avatar.Arrange(new Rect(0,0,300,300));c.avatar.UpdateLayout();
+     var im=new RenderTargetBitmap(600,600,192,192,PixelFormats.Pbgra32);im.Render(c.avatar);
+     double x=24+i*300;dc.DrawRoundedRectangle(Brush("#FFFFFF"),null,new Rect(x,90,284,280),16,16);
+     dc.DrawImage(im,new Rect(x+24,94,236,236));DrawText(dc,captions[i],x+16,342,17,"#334155",true);
+    }
+   }
+   var sheet=new RenderTargetBitmap(1240,390,96,96,PixelFormats.Pbgra32);sheet.Render(visual);SavePng(sheet,output);
+  }
+
+  void Animate(){AnimateBase();if(!IsEskandar)UpdatePointerOverlay();}
+  void AnimateBase(){
    if(UpdateDragReaction())return;
    if(!IsEskandar&&AdvanceVisualTransition())return;
    if(IsEskandar){UpdateEskandarRest();if(AdvanceEskandarTransition())return;UpdateEskandarWave();}else{if(UpdatePipe())return;UpdateDance();} if(UpdateHardWork()||!win.IsVisible||dancing)return;
