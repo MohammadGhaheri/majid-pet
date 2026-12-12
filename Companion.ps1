@@ -5,8 +5,7 @@ param(
  [switch]$FromUpdater
 )
 $ErrorActionPreference='Stop'
-# Leni remains gated until its verified source and migration are imported.
-if($Character -eq 'Leni'){throw 'Leni integration is not yet released; existing installations are unchanged.'}
+if($Character -eq 'Leni'){ & (Join-Path $PSScriptRoot 'leni\Install.ps1') -Mode $Mode -Revision $Revision -FromUpdater:$FromUpdater; return }
 $ProgressPreference='SilentlyContinue'
 $parent=Join-Path $env:LOCALAPPDATA ($Character+'Pet')
 $root=Join-Path $parent 'Companion'
