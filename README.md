@@ -8,9 +8,9 @@ Majid is an independent Windows desktop companion inspired by Ragna Pet. It reac
 
 [Full expression gallery and individual transparent PNGs](docs/gallery/README.md)
 
-## Choose your companion: Majid or Eskandar
+## Choose your companion: Majid, Eskandar or Leni
 
-Both characters share the WPF engine, but each installs as its own application with its own preferences, position, sign-in task and personality. Install either or both; they can run simultaneously beside the official Ragna Pet.
+Majid and Eskandar share a WPF engine; Leni uses an independent procedural WPF renderer. Each has its own application, preferences, position and sign-in task. Install any combination beside the official Ragna Pet.
 
 | Majid | Eskandar |
 | --- | --- |
@@ -35,7 +35,18 @@ powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode I
 powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode Install -Character Eskandar
 ```
 
-Run both commands to install both. To uninstall just one, use the same command with `-Mode Uninstall` and the corresponding `-Character` value. The default character is Majid for compatibility with existing instructions. Eskandar uses **Idle relaxation** and **Relax now** instead of dancing. Right-click **Personality / Language** to choose a language. The Azerbaijani dialogue pack is a first draft, open to native-speaker review. No character speaks on behalf of a real person.
+**Leni:**
+```powershell
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode Install -Character Leni
+```
+
+![Leni expression atlas](docs/leni/expressions.png)
+
+[Leni documentation and gallery](docs/leni/README.md)
+
+Leni is a golden-brown-haired cartoon girl who writes stories, plays cello, crafts bead keychains and practices basketball while the local Agent works. Each observed mission keeps its chosen activity until completion. Her idle animations include ice cream, dance, rainbow skirt and sleeping on an inflatable lounge. She has a dedicated tray icon and a four-hour update check.
+
+Run the corresponding commands to install any combination. To uninstall just one, use the same command with `-Mode Uninstall` and the corresponding `-Character` value. The default character is Majid for compatibility with existing instructions. Eskandar uses **Idle relaxation** and **Relax now** instead of dancing. Right-click **Personality / Language** to choose a language. The Azerbaijani dialogue pack is a first draft, open to native-speaker review. No character speaks on behalf of a real person.
 
 ### Eskandar wardrobe and accessories
 
@@ -161,4 +172,4 @@ Unofficial community project, not affiliated with Ragna.
 
 ## License
 
-[MIT License](LICENSE), Copyright (c) 2026 Mohammad Ghaheri. The MIT license covers all original code, artwork, characters (Majid and Eskandar), dialogue packs, animations and documentation in this repository to the extent the copyright holder owns the relevant rights. Commercial use, modification, redistribution and marketplace integration are permitted under MIT, with retention of the copyright and license notice. The license does not grant rights to third-party Ragna software or trademarks, or independent likeness/personality rights. Those rights remain with their respective holders.
+[MIT License](LICENSE), Copyright (c) 2026 Mohammad Ghaheri. The MIT license covers all original code, artwork, characters (Majid, Eskandar and Leni), dialogue packs, animations and documentation in this repository to the extent the copyright holder owns the relevant rights. Commercial use, modification, redistribution and marketplace integration are permitted under MIT, with retention of the copyright and license notice. The license does not grant rights to third-party Ragna software or trademarks, or independent likeness/personality rights. Those rights remain with their respective holders.
