@@ -56,6 +56,16 @@ The entire garment reflects the current state: blue for idle, teal for work, cya
 The companion interpolates the shared head, body pose, facial curves, garment colors, and accessory placement over 280–620 ms. Furniture layers move and crossfade. A new status interrupts the motion from its currently displayed frame. Sunglasses use a translucent 60% tint. While standing idle or awaiting approval, Eskandar occasionally waves for about 1.45 seconds. The first wave is randomized between 9 and 18 seconds; subsequent waves are 18–32 seconds apart while eligible. Work, rest, sleep and interaction interrupt the wave. Windows accessibility animation settings take priority.
 
 [Native transition and wave frame preview](docs/eskandar/motion-preview.png)
+## Afto — independent pirate cat companion
+
+Afto 0.5 has a procedural WPF renderer, twelve animated poses, an optional hook and wooden leg, a telescope, a cutlass and a dedicated tray icon. Four selected original audio excerpts are included as a separate audio pack; the character supports manual playback, mute, occasional idle sounds and volume-envelope mouth animation. See [Afto installation and audio notices](afto/README.md).
+
+```powershell
+powershell -NoProfile -STA -File .\afto\Install.ps1
+```
+
+Afto uses its own application and preferences; it does not replace Majid, Eskandar, Leni or the official Ragna Pet.
+
 ## Install on Windows
 
 ### Requirements

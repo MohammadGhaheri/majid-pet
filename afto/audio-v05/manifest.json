@@ -1,0 +1,26 @@
+[
+  {
+    "id": "afto-laugh-001",
+    "sha256": "acbeeaf9e12fc99976afde93c91eaa401ef9c803a67d242425c0f276fc086b7f",
+    "bytes": 465774,
+    "category": "Laugh"
+  },
+  {
+    "id": "afto-laugh-002",
+    "sha256": "24220a66d1c22df6b52d5626ee497d2cdf791e598760adf0b31d49ec1a7f9b4a",
+    "bytes": 211758,
+    "category": "Laugh"
+  },
+  {
+    "id": "afto-reaction-001",
+    "sha256": "5d43ce3ae7e9f9e9930c936db7e1383a2a41b4bddcdd8971b410bf68ad62520d",
+    "bytes": 1499478,
+    "category": "Reaction"
+  },
+  {
+    "id": "afto-catchphrase-001",
+    "sha256": "59c8826c1aa78506b02c3d297e04cbf9581a1e15d76c71ad29b6c2a0821ddcfe",
+    "bytes": 1587678,
+    "category": "Catchphrase"
+  }
+]
