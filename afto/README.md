@@ -1,13 +1,17 @@
 # Afto 0.5 — افتو
 
-An unofficial, independent Windows desktop pirate-cat companion for Ragna. No official Ragna files are modified. Twelve procedural WPF poses, optional hook and peg leg, telescope, cutlass, video links, subtle cursor gaze, independent tray icon, and four user-reviewed original sound excerpts.
+An unofficial, independent Windows desktop pirate-cat companion for Ragna. No official Ragna files are modified. Twelve procedural WPF poses, optional hook and peg leg, telescope, cutlass, subtle cursor gaze, independent tray icon, and four user-reviewed original sound excerpts.
+
+![Afto — native renderer pose gallery](../docs/afto/expressions.jpg)
+
+Twelve poses exported from the actual WPF renderer on Windows. The gallery is a static preview, not a separate character design.
 
 ## Installation
 
 Windows 10/11 x64, Windows PowerShell 5.1 and .NET Framework WPF are required. Exit any existing Afto instance from its own tray menu before installing. From the repository root:
 
 ```powershell
-powershell -NoProfile -STA -File .\afto\Install.ps1
+powershell -NoProfile -STA -ExecutionPolicy RemoteSigned -File .\afto\Install.ps1
 ```
 
 The installer compiles and self-tests in a separate temporary directory, then installs into `%LOCALAPPDATA%\AftoPetPreview` and starts the independent companion. It preserves existing preferences and position. It does not configure automatic startup or update tasks. Start again by running `AftoCompanion-v05.exe` in that folder.

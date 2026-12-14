@@ -6,43 +6,23 @@ Ragna provides the local Agent and its activity events; this independent communi
 
 **Build your own pet:** use the [Ragna Pet Creator skill](skills/ragna-pet-creator/SKILL.md) with your AI assistant. It defines mandatory 2.5D animation, Ragna state-driven behavior, semantic status colors and contribution tests.
 
-Majid is an independent Windows desktop companion inspired by Ragna Pet. It reacts to local Ragna Agent events through expressive eyes, orange hair, and status-colored ear lights. It can coexist with the official Ragna Pet; no official installation files or runtime receipts are changed.
+## Character gallery — newest first
 
-![Majid expression atlas](docs/gallery/expressions.png)
+## Afto — independent pirate cat companion
 
-[Full expression gallery and individual transparent PNGs](docs/gallery/README.md)
+![Afto — twelve native renderer poses](docs/afto/expressions.jpg)
 
-## Choose your companion: Majid, Eskandar, Leni or Afto
+[Installation, audio and gallery details](afto/README.md)
 
-Majid and Eskandar share a WPF engine; Leni uses an independent procedural WPF renderer. Each has its own application, preferences, position and sign-in task. Install any combination beside the official Ragna Pet.
+Afto 0.5 has a procedural WPF renderer, twelve animated poses, an optional hook and wooden leg, a telescope, a cutlass and a dedicated tray icon. Four selected original audio excerpts are included as a separate audio pack; the character supports manual playback, mute, occasional idle sounds and volume-envelope mouth animation. See [Afto installation and audio notices](afto/README.md).
 
-| Majid | Eskandar |
-| --- | --- |
-| Orange-haired robot | Bald, expressive moustached cartoon character |
-| Persian Dash Mashti / English | Colloquial Persian / Tabrizi Azerbaijani (Persian script) / English |
-| Optional Baba Karam dance during idle | Optional lounging on a sofa in a T-shirt and shorts after 45 seconds of idle; sleep with a dream cloud after another 90 seconds |
-| Hair and ear status lights | Moustache, eyebrows, full garment status colors, beret and round glasses; seated laptop scene when working |
-
-![Eskandar expression atlas](docs/eskandar/expressions.png)
-
-[Eskandar at work](docs/eskandar/working.png) · [Eskandar relaxing](docs/eskandar/rest.png) · [Eskandar dreaming](docs/eskandar/sleep.png)
-
-From the repository folder in Windows PowerShell, install whichever character you prefer:
-
-**Majid:**
 ```powershell
-powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode Install -Character Majid
+powershell -NoProfile -STA -ExecutionPolicy RemoteSigned -File .\afto\Install.ps1
 ```
 
-**Eskandar:**
-```powershell
-powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode Install -Character Eskandar
-```
+Afto uses its own application and preferences; it does not replace Majid, Eskandar, Leni or the official Ragna Pet.
 
-**Leni:**
-```powershell
-powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode Install -Character Leni
-```
+## Leni
 
 ![Leni expression atlas](docs/leni/expressions.png)
 
@@ -50,7 +30,19 @@ powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode I
 
 Leni is a golden-brown-haired cartoon girl who writes stories, plays cello, crafts bead keychains and practices basketball while the local Agent works. Each observed mission keeps its chosen activity until completion. Her idle animations include ice cream, dance, rainbow skirt and sleeping on an inflatable lounge. She has a dedicated tray icon and a four-hour update check.
 
-Run the corresponding commands to install any combination. To uninstall just one, use the same command with `-Mode Uninstall` and the corresponding `-Character` value. The default character is Majid for compatibility with existing instructions. Eskandar uses **Idle relaxation** and **Relax now** instead of dancing. Right-click **Personality / Language** to choose a language. The Azerbaijani dialogue pack is a first draft, open to native-speaker review. No character speaks on behalf of a real person.
+```powershell
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode Install -Character Leni
+```
+
+## Eskandar
+
+![Eskandar expression atlas](docs/eskandar/expressions.png)
+
+[Eskandar at work](docs/eskandar/working.png) · [Eskandar relaxing](docs/eskandar/rest.png) · [Eskandar dreaming](docs/eskandar/sleep.png)
+
+```powershell
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode Install -Character Eskandar
+```
 
 ### Eskandar wardrobe and accessories
 
@@ -60,15 +52,30 @@ The entire garment reflects the current state: blue for idle, teal for work, cya
 The companion interpolates the shared head, body pose, facial curves, garment colors, and accessory placement over 280–620 ms. Furniture layers move and crossfade. A new status interrupts the motion from its currently displayed frame. Sunglasses use a translucent 60% tint. While standing idle or awaiting approval, Eskandar occasionally waves for about 1.45 seconds. The first wave is randomized between 9 and 18 seconds; subsequent waves are 18–32 seconds apart while eligible. Work, rest, sleep and interaction interrupt the wave. Windows accessibility animation settings take priority.
 
 [Native transition and wave frame preview](docs/eskandar/motion-preview.png)
-## Afto — independent pirate cat companion
 
-Afto 0.5 has a procedural WPF renderer, twelve animated poses, an optional hook and wooden leg, a telescope, a cutlass and a dedicated tray icon. Four selected original audio excerpts are included as a separate audio pack; the character supports manual playback, mute, occasional idle sounds and volume-envelope mouth animation. See [Afto installation and audio notices](afto/README.md).
+## Majid
+
+Majid is an independent Windows desktop companion inspired by Ragna Pet. It reacts to local Ragna Agent events through expressive eyes, orange hair, and status-colored ear lights. It can coexist with the official Ragna Pet; no official installation files or runtime receipts are changed.
+
+![Majid expression atlas](docs/gallery/expressions.png)
+
+[Full expression gallery and individual transparent PNGs](docs/gallery/README.md)
 
 ```powershell
-powershell -NoProfile -STA -ExecutionPolicy RemoteSigned -File .\afto\Install.ps1
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File .\Companion.ps1 -Mode Install -Character Majid
 ```
 
-Afto uses its own application and preferences; it does not replace Majid, Eskandar, Leni or the official Ragna Pet.
+### Shared companion notes
+
+| Majid | Eskandar |
+| --- | --- |
+| Orange-haired robot | Bald, expressive moustached cartoon character |
+| Persian Dash Mashti / English | Colloquial Persian / Tabrizi Azerbaijani (Persian script) / English |
+| Optional Baba Karam dance during idle | Optional lounging on a sofa in a T-shirt and shorts after 45 seconds of idle; sleep with a dream cloud after another 90 seconds |
+| Hair and ear status lights | Moustache, eyebrows, full garment status colors, beret and round glasses; seated laptop scene when working |
+
+Run the corresponding commands to install any combination. To uninstall just one, use the same command with `-Mode Uninstall` and the corresponding `-Character` value. The default character is Majid for compatibility with existing instructions. Eskandar uses **Idle relaxation** and **Relax now** instead of dancing. Right-click **Personality / Language** to choose a language. The Azerbaijani dialogue pack is a first draft, open to native-speaker review. No character speaks on behalf of a real person.
+
 
 ## Install on Windows
 
@@ -155,7 +162,7 @@ This leaves the official Ragna installation untouched. Majid's local files remai
 
 ## Tray icons and automatic updates
 
-Each installed character displays its own face as a transparent Windows notification-area icon, rendered from the actual installed avatar. Right-click that tray icon to show or hide your pet, open Ragna, exit, or toggle **Automatic updates**. Updates are enabled by default and checked every four hours while the Windows user is signed in and the pet is running.
+Majid, Eskandar and Leni each display its own face as a transparent Windows notification-area icon, rendered from the actual installed avatar. Right-click that tray icon to show or hide your pet, open Ragna, exit, or toggle **Automatic updates**. For those three characters, updates are enabled by default and checked every four hours while the Windows user is signed in and the pet is running.
 
 The updater checks the public main branch of this repository over HTTPS, compares the full commit ID against revision.txt, downloads that exact revision and builds/tests the new character in a separate staging directory. A failed build leaves the running version untouched. On deployment failure, the installer restores previous managed files and requests a restart of the previous version; a recovery backup is retained. Local preferences, custom dialogue packs and saved position remain untouched. Only the selected pet is restarted, not Ragna. No GitHub token is required. Automatic updates trust code published to this repository; they are not a signed-release verification system.
 
