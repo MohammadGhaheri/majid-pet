@@ -4,6 +4,8 @@
 
 Ragna provides the local Agent and its activity events; this independent community repository turns those events into expressive desktop characters. It is not an official Ragna product. Fork this repository to customize an existing pet or create your own, then submit a pull request. See [Contributing](CONTRIBUTING.md).
 
+**Build your own pet:** use the [Ragna Pet Creator skill](skills/ragna-pet-creator/SKILL.md) with your AI assistant. It defines mandatory 2.5D animation, Ragna state-driven behavior, semantic status colors and contribution tests.
+
 Majid is an independent Windows desktop companion inspired by Ragna Pet. It reacts to local Ragna Agent events through expressive eyes, orange hair, and status-colored ear lights. It can coexist with the official Ragna Pet; no official installation files or runtime receipts are changed.
 
 ![Majid expression atlas](docs/gallery/expressions.png)
