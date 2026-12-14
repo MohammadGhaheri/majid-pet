@@ -28,3 +28,5 @@ All four are original excerpts reviewed by the user; no synthesized or imitated 
 ## Local validation
 
 The installed 0.5 preview on Leni compiled successfully and passed twelve procedural poses, tray-icon checks and decoding/envelope validation of all four WAVs. Actual speaker output and phoneme synchronization are not established by that self-test.
+
+Video suggestions and video menus are temporarily disabled; audio and animations remain available.

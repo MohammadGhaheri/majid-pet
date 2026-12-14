@@ -1,6 +1,8 @@
-# Majid Pet
+# Majid Pet - Ragna Community Pets
 
-**One robot. Eleven moods.**
+**Community-built Windows desktop companions for the Ragna platform.**
+
+Ragna provides the local Agent and its activity events; this independent community repository turns those events into expressive desktop characters. It is not an official Ragna product. Fork this repository to customize an existing pet or create your own, then submit a pull request. See [Contributing](CONTRIBUTING.md).
 
 Majid is an independent Windows desktop companion inspired by Ragna Pet. It reacts to local Ragna Agent events through expressive eyes, orange hair, and status-colored ear lights. It can coexist with the official Ragna Pet; no official installation files or runtime receipts are changed.
 
@@ -8,7 +10,7 @@ Majid is an independent Windows desktop companion inspired by Ragna Pet. It reac
 
 [Full expression gallery and individual transparent PNGs](docs/gallery/README.md)
 
-## Choose your companion: Majid, Eskandar or Leni
+## Choose your companion: Majid, Eskandar, Leni or Afto
 
 Majid and Eskandar share a WPF engine; Leni uses an independent procedural WPF renderer. Each has its own application, preferences, position and sign-in task. Install any combination beside the official Ragna Pet.
 
@@ -61,7 +63,7 @@ The companion interpolates the shared head, body pose, facial curves, garment co
 Afto 0.5 has a procedural WPF renderer, twelve animated poses, an optional hook and wooden leg, a telescope, a cutlass and a dedicated tray icon. Four selected original audio excerpts are included as a separate audio pack; the character supports manual playback, mute, occasional idle sounds and volume-envelope mouth animation. See [Afto installation and audio notices](afto/README.md).
 
 ```powershell
-powershell -NoProfile -STA -File .\afto\Install.ps1
+powershell -NoProfile -STA -ExecutionPolicy RemoteSigned -File .\afto\Install.ps1
 ```
 
 Afto uses its own application and preferences; it does not replace Majid, Eskandar, Leni or the official Ragna Pet.
